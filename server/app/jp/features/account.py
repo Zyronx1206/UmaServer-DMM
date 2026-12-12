@@ -67,7 +67,8 @@ def handle_succession_deck_last_used(payload: dict) -> dict:
     card_id = int(payload.get("card_id") or 0)
     last = (_state(payload["viewer_id"]).get("jp_succession_last_used") or {}).get(str(card_id))
     return _ok({"succession_deck_last_used": copy.deepcopy(last) or
-                {"card_id": card_id, "last_start_time": 0}})
+                {"card_id": card_id, "last_start_time": 0,
+                 "succession_trained_chara_1": None, "succession_trained_chara_2": None}})
 
 
 EXTEND_SAVE_COST = 30
