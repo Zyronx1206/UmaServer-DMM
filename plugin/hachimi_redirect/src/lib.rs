@@ -272,18 +272,48 @@ enum Region {
     Jp,
 }
 
-fn region() -> Region {
+/// `region=` in redirect.cfg: 0 = auto (from the executable name), 1 = global, 2 = jp.
+static REGION_OVERRIDE: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(0);
+
+fn parse_region(v: &str) -> u8 {
+    match v.trim().to_ascii_lowercase().as_str() {
+        "jp" | "ja" | "jpn" | "japan" | "dmm" => 2,
+        "global" | "gl" | "en" => 1,
+        _ => 0,
+    }
+}
+
+fn region_option() -> &'static str {
+    match REGION_OVERRIDE.load(Ordering::Acquire) {
+        1 => "global",
+        2 => "jp",
+        _ => "auto",
+    }
+}
+
+/// Region from the host executable: the Steam JP build is
+/// `UmamusumePrettyDerby_Jpn.exe`, the DMM JP build is `umamusume.exe`.
+fn exe_region() -> Region {
     static R: OnceLock<Region> = OnceLock::new();
     *R.get_or_init(|| {
         let mut buf = [0u16; 1024];
         let n = unsafe { GetModuleFileNameW(std::ptr::null_mut(), buf.as_mut_ptr(), buf.len() as u32) } as usize;
         let exe = String::from_utf16_lossy(&buf[..n.min(buf.len())]).to_ascii_lowercase();
-        if exe.contains("_jpn") {
+        let file = exe.rsplit(['\\', '/']).next().unwrap_or(&exe);
+        if exe.contains("_jpn") || file == "umamusume.exe" {
             Region::Jp
         } else {
             Region::Global
         }
     })
+}
+
+fn region() -> Region {
+    match REGION_OVERRIDE.load(Ordering::Acquire) {
+        1 => Region::Global,
+        2 => Region::Jp,
+        _ => exe_region(),
+    }
 }
 
 fn default_server() -> &'static str {
@@ -351,8 +381,17 @@ fn config_path() -> Option<PathBuf> {
 
 fn load_config() {
     let mut enabled = false;
+    let text = config_path().and_then(|p| std::fs::read_to_string(p).ok());
+    // `region` decides the default server, so it has to be applied first.
+    if let Some(text) = &text {
+        for line in text.lines() {
+            if let Some(("region", v)) = line.split_once('=').map(|(k, v)| (k.trim(), v.trim())) {
+                REGION_OVERRIDE.store(parse_region(v), Ordering::Release);
+            }
+        }
+    }
     let mut server = default_server().to_string();
-    if let Some(text) = config_path().and_then(|p| std::fs::read_to_string(p).ok()) {
+    if let Some(text) = text {
         for line in text.lines() {
             match line.split_once('=').map(|(k, v)| (k.trim(), v.trim())) {
                 Some(("enabled", v)) => enabled = matches!(v, "1" | "true" | "yes" | "on"),
@@ -402,9 +441,10 @@ fn set_config(enabled: bool, server: String, host: String, save: bool) {
 fn save_config(cfg: &Config) {
     let Some(p) = config_path() else { return };
     let text = format!(
-        "# Server redirect (Hachimi plugin hachimi_redirect)\nenabled={}\nserver={}\nfuture_content={}\ncapture={}\nclient_log={}\nbig_fields={}\ncustom_support={}\nserver_events={}\nunreleased_trainees={}\n",
+        "# Server redirect (Hachimi plugin hachimi_redirect)\nenabled={}\nserver={}\nregion={}\nfuture_content={}\ncapture={}\nclient_log={}\nbig_fields={}\ncustom_support={}\nserver_events={}\nunreleased_trainees={}\n",
         cfg.enabled,
         cfg.server,
+        region_option(),
         FUTURE_CONTENT.load(Ordering::Acquire),
         CAPTURE.load(Ordering::Acquire),
         CLIENT_LOG.load(Ordering::Acquire),
@@ -531,7 +571,7 @@ fn try_install_post(final_attempt: bool) -> bool {
     true
 }
 
-const CENSORED_STRINGS: [&str; 10] = [
+const CENSORED_STRINGS: [&str; 12] = [
     "device_id",
     "device_name",
     "graphics_device_name",
@@ -542,19 +582,51 @@ const CENSORED_STRINGS: [&str; 10] = [
     "steam_id",
     "steam_session_ticket",
     "steam_session_auth_ticket",
+    // DMM GAMES (JP PC) login identifiers
+    "dmm_viewer_id",
+    "dmm_onetime_token",
 ];
 
 type SetupFn = unsafe extern "C" fn(*mut c_void, *const c_void);
 static SETUP_TRAMPOLINE: AtomicUsize = AtomicUsize::new(0);
 static CENSOR_INSTALLED: OnceLock<bool> = OnceLock::new();
 
+/// How a censored RequestCommon field is cleared (by its IL2CPP type).
+#[derive(Clone, Copy)]
+enum FieldKind {
+    Str,
+    Int32,
+    Int64,
+}
+
 struct CensorFields {
     request_common: usize,
-    strings: Vec<usize>,
+    strings: Vec<(usize, FieldKind)>,
     keychain: usize,
 }
 
 static FIELDS: OnceLock<CensorFields> = OnceLock::new();
+
+/// Il2CppTypeEnum of a FieldInfo; `None` when the il2cpp exports are missing
+/// or the type is one we don't know how to clear.
+fn field_kind(field: *mut c_void) -> Option<FieldKind> {
+    type FieldGetType = unsafe extern "C" fn(*mut c_void) -> *const c_void;
+    type TypeGetType = unsafe extern "C" fn(*const c_void) -> i32;
+    let get_type: FieldGetType = il2cpp("il2cpp_field_get_type")?;
+    let type_type: TypeGetType = il2cpp("il2cpp_type_get_type")?;
+    unsafe {
+        let t = get_type(field);
+        if t.is_null() {
+            return None;
+        }
+        match type_type(t) {
+            0x0e => Some(FieldKind::Str),          // IL2CPP_TYPE_STRING
+            0x08 | 0x09 => Some(FieldKind::Int32), // I4 / U4
+            0x0a | 0x0b => Some(FieldKind::Int64), // I8 / U8
+            _ => None,
+        }
+    }
+}
 
 unsafe extern "C" fn hk_setup_request_common(req: *mut c_void, mi: *const c_void) {
     std::mem::transmute::<usize, SetupFn>(trampoline(&SETUP_TRAMPOLINE))(req, mi);
@@ -581,16 +653,21 @@ fn censor(req: *mut c_void) {
             return;
         }
         let empty = new_str(c"".as_ptr());
-        for &field in &f.strings {
-            set(req, field as *mut c_void, empty as *const c_void);
+        let (zero32, zero64): (i32, i64) = (0, 0);
+        for &(field, kind) in &f.strings {
+            let value = match kind {
+                FieldKind::Str => empty as *const c_void,
+                FieldKind::Int32 => &zero32 as *const i32 as *const c_void,
+                FieldKind::Int64 => &zero64 as *const i64 as *const c_void,
+            };
+            set(req, field as *mut c_void, value);
         }
         if f.keychain != 0 {
-            let zero: i64 = 0;
-            set(req, f.keychain as *mut c_void, &zero as *const i64 as *const c_void);
+            set(req, f.keychain as *mut c_void, &zero64 as *const i64 as *const c_void);
         }
     }
     if CENSORED.fetch_add(1, Ordering::Relaxed) == 0 {
-        log(3, "censoring device and Steam identifiers on redirected requests");
+        log(3, "censoring device, Steam and DMM identifiers on redirected requests");
     }
 }
 
@@ -675,8 +752,15 @@ unsafe fn install_censor() -> Result<(), String> {
     for name in CENSORED_STRINGS {
         let n = cstr(name);
         let f = get_field(request_common, n.as_ptr());
-        if !f.is_null() {
-            strings.push(f as usize);
+        if f.is_null() {
+            continue;
+        }
+        match field_kind(f) {
+            Some(kind) => strings.push((f as usize, kind)),
+            // Type unknown: the original fields have always been strings; never
+            // guess for the DMM ones, a wrong write would corrupt the request.
+            None if !name.starts_with("dmm_") => strings.push((f as usize, FieldKind::Str)),
+            None => log(2, &format!("RequestCommon.{name}: unknown field type; not censored")),
         }
     }
     let keychain = get_field(request_common, c"keychain".as_ptr()) as usize;

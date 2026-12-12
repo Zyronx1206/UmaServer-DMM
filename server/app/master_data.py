@@ -34,6 +34,11 @@ _GAME_DIRS = {
 _INSTALL, _DATA = _GAME_DIRS[region.PROCESS_REGION]
 _RELATIVE_MDB = f"{_DATA}/Persistent/master/master.mdb"
 
+# DMM GAMES (JP PC) client: umamusume.exe + umamusume_Data. Its data lives in
+# umamusume_Data/Persistent or in %USERPROFILE%\AppData\LocalLow\Cygames\umamusume.
+DMM_INSTALL, DMM_DATA = "Umamusume", "umamusume_Data"
+DMM_LOCALLOW = "umamusume"
+
 _CANDIDATES = [
     p for p in [
         os.environ.get("MASTER_MDB_PATH"),
@@ -42,19 +47,32 @@ _CANDIDATES = [
         os.path.expanduser(
             f"~/.local/share/Steam/steamapps/common/{_INSTALL}/" + _RELATIVE_MDB
         ),
+        *([rf"C:\{DMM_INSTALL}\{DMM_DATA}\Persistent\master\master.mdb"]
+          if region.PROCESS_REGION == "jp" else []),
     ]
     if p
 ]
+
+
+def _is_jp_locallow(name: str) -> bool:
+    """LocalLow\\Cygames folder names: Steam JP uses a "*jp*" folder, DMM JP
+    uses plain "umamusume"."""
+    name = name.lower()
+    return "jp" in name or name == DMM_LOCALLOW
 
 
 def locallow_mdb(install: str = _INSTALL) -> Path | None:
     base = Path(os.path.expanduser("~")) / "AppData" / "LocalLow" / "Cygames"
     if not base.is_dir():
         return None
-    jp = install.endswith("_Jpn")
-    for game in sorted(base.iterdir()):
+    jp = install.endswith("_Jpn") or install.lower() in (DMM_INSTALL.lower(), DMM_LOCALLOW)
+    games = sorted(base.iterdir())
+    if jp:
+        # Prefer the DMM folder's exact name when several JP folders exist.
+        games.sort(key=lambda g: g.name.lower() != DMM_LOCALLOW)
+    for game in games:
         name = game.name.lower()
-        if not game.is_dir() or not name.startswith("umamusume") or ("jp" in name) != jp:
+        if not game.is_dir() or not name.startswith("umamusume") or _is_jp_locallow(name) != jp:
             continue
         for depth in ("master/master.mdb", "*/master/master.mdb", "*/*/master/master.mdb"):
             hits = sorted(game.glob(depth), key=lambda h: h.stat().st_mtime, reverse=True)

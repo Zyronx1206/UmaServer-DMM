@@ -10,7 +10,8 @@ Each run, idempotently:
      any trust store),
   3. checks for Rust -- offering to install it via rustup -- and builds the
      race engines when their sources are newer than the binaries,
-  4. finds the game install, points MASTER_MDB_PATH at its master.mdb and
+  4. finds the game install (Steam, or DMM GAMES umamusume.exe for JP),
+     points MASTER_MDB_PATH at its master.mdb and
      extracts the race course data from its assets (tools/extract_race_assets.py)
      (installing plugin/hachimi_redirect.dll is left to the user; see README),
   5. starts the server, plus the admin panel (opened in your browser) unless
@@ -49,10 +50,15 @@ MIN_PY = (3, 11)
 # the exact address in its Hachimi menu, so the official port 443 isn't needed.
 REGIONS = {
     "global": dict(app="app.main:app", port=8443, admin_port=8189, cert="server", install="UmamusumePrettyDerby",
-                   data="UmamusumePrettyDerby_Data", exe="UmamusumePrettyDerby.exe"),
+                   data="UmamusumePrettyDerby_Data", exe="UmamusumePrettyDerby.exe", client="steam"),
     "jp": dict(app="app.jp.server:app", port=8444, admin_port=8190, cert="jp", install="UmamusumePrettyDerby_Jpn",
-               data="UmamusumePrettyDerby_Jpn_Data", exe="UmamusumePrettyDerby_Jpn.exe"),
+               data="UmamusumePrettyDerby_Jpn_Data", exe="UmamusumePrettyDerby_Jpn.exe", client="steam"),
 }
+# DMM GAMES (JP PC) client: same JP server, different executable/data folder.
+# Its Persistent data is either in umamusume_Data/Persistent or in
+# %USERPROFILE%\AppData\LocalLow\Cygames\umamusume.
+DMM_JP = dict(REGIONS["jp"], install="Umamusume", data="umamusume_Data", exe="umamusume.exe", client="dmm",
+              locallow="umamusume")
 HOST = "127.0.0.1"
 
 ASSUME_YES = False
@@ -272,11 +278,117 @@ def find_game(info: dict) -> Path | None:
     override = os.environ.get("UMA_GAME_DIR")
     if override:
         return Path(override)
+    if info.get("client") == "dmm":
+        for root in dmm_roots():
+            if (root / info["exe"]).exists():
+                return root
+        return None
     for lib in steam_roots():
         game = lib / "steamapps" / "common" / info["install"]
         if (game / info["exe"]).exists():
             return game
     return None
+
+
+def _wine_drive_c() -> Path | None:
+    if WINDOWS:
+        return None
+    prefix = os.environ.get("UMA_WINEPREFIX") or os.environ.get("WINEPREFIX")
+    if prefix:
+        return Path(prefix) / "drive_c"
+    if MAC:
+        return Path.home() / "Games" / "steam" / "drive_c"
+    return Path.home() / ".wine" / "drive_c"
+
+
+def dmm_roots() -> list[Path]:
+    """Candidate DMM GAMES install folders for umamusume.exe: the path DMM
+    Game Player recorded in dmmgame.cnf first, then the usual defaults."""
+    roots: list[Path] = []
+    appdata = os.environ.get("APPDATA")
+    cnfs = [Path(appdata) / "dmmgameplayer5" / "dmmgame.cnf"] if appdata else []
+    drive_c = _wine_drive_c()
+    if drive_c:
+        cnfs += list((drive_c / "users").glob("*/AppData/Roaming/dmmgameplayer5/dmmgame.cnf"))
+    for cnf in cnfs:
+        try:
+            data = json.loads(cnf.read_text(encoding="utf-8", errors="ignore"))
+        except Exception:
+            continue
+        for item in data.get("contents", []) if isinstance(data, dict) else []:
+            if not isinstance(item, dict) or "umamusume" not in str(item.get("productId", "")).lower():
+                continue
+            path = (item.get("detail") or {}).get("path") if isinstance(item.get("detail"), dict) else None
+            if path:
+                if not WINDOWS and drive_c and path[1:3] == ":\\":
+                    path = str(drive_c.parent / f"drive_{path[0].lower()}" / path[3:].replace("\\", "/"))
+                roots.append(Path(path))
+    if WINDOWS:
+        for drive in ("C:", "D:", "E:"):
+            roots.append(Path(drive + "\\") / "Umamusume")
+        for env in ("ProgramFiles", "ProgramFiles(x86)"):
+            if os.environ.get(env):
+                roots.append(Path(os.environ[env]) / "DMM GAMES" / "Umamusume")
+                roots.append(Path(os.environ[env]) / "Umamusume")
+    elif drive_c:
+        roots += [drive_c / "Umamusume", drive_c / "Program Files" / "DMM GAMES" / "Umamusume"]
+    seen, unique = set(), []
+    for r in roots:
+        key = str(r).lower()
+        if key not in seen:
+            seen.add(key)
+            unique.append(r)
+    return unique
+
+
+def resolve_install(region: str, client: str = "auto") -> tuple[dict, Path | None]:
+    """Pick the install profile for the region. For JP, the Steam build
+    (UmamusumePrettyDerby_Jpn.exe) and the DMM build (umamusume.exe) are both
+    supported; --game-dir decides by which executable it contains."""
+    info = REGIONS[region]
+    if region != "jp":
+        return info, find_game(info)
+    override = os.environ.get("UMA_GAME_DIR")
+    if override:
+        game = Path(override)
+        if client == "dmm" or (client == "auto" and (game / DMM_JP["exe"]).exists()
+                               and not (game / info["exe"]).exists()):
+            return DMM_JP, game
+        return info, game
+    order = {"steam": [info], "dmm": [DMM_JP]}.get(client, [info, DMM_JP])
+    for candidate in order:
+        game = find_game(candidate)
+        if game:
+            return candidate, game
+    return order[0], None
+
+
+def locallow_dir(info: dict) -> Path | None:
+    name = info.get("locallow")
+    if not name:
+        return None
+    if WINDOWS:
+        base = Path(os.environ.get("USERPROFILE") or Path.home()) / "AppData" / "LocalLow"
+    else:
+        drive_c = _wine_drive_c()
+        users = list((drive_c / "users").glob("*/AppData/LocalLow")) if drive_c else []
+        base = users[0] if users else Path.home() / "AppData" / "LocalLow"
+    return base / "Cygames" / name
+
+
+def persistent_dir(game: Path, info: dict) -> Path:
+    """The game's Persistent data folder. DMM keeps it in umamusume_Data/
+    Persistent on newer installs (used when master.mdb or meta is there) and
+    in LocalLow\\Cygames\\umamusume otherwise."""
+    local = game / info["data"] / "Persistent"
+    if info.get("client") != "dmm":
+        return local
+    if (local / "master" / "master.mdb").exists() or (local / "meta").exists():
+        return local
+    low = locallow_dir(info)
+    if low and ((low / "master" / "master.mdb").exists() or (low / "meta").exists()):
+        return low
+    return local
 
 
 RACE_ASSETS = {"global": ("race_param_define_global.json", "Global"), "jp": ("race_param_define.json", "JP")}
@@ -300,19 +412,26 @@ def ensure_race_assets(region: str, persistent: Path | None) -> None:
          "--persistent", persistent, "--output", out])
 
 
-def setup_game(region: str, info: dict, enable_redirect: bool = True) -> None:
+def setup_game(region: str, info: dict, enable_redirect: bool = True, game: Path | None = None) -> None:
     step("Game install")
-    game = find_game(info)
+    game = game or find_game(info)
     if not game:
-        say(f"  {info['install']} not found in any Steam library.")
+        where = "in any Steam library" if info.get("client") != "dmm" else "in the usual DMM GAMES folders"
+        say(f"  {info['install']} not found {where}.")
+        if region == "jp":
+            say("  (JP: both the Steam build and the DMM build with umamusume.exe are supported.)")
         say("  Set UMA_GAME_DIR to the game folder (the one with the .exe) and re-run,")
         say("  or point at a master.mdb directly with --mdb.")
         if not os.environ.get("MASTER_MDB_PATH"):
             die("master.mdb is required -- the server reads all game data from it.")
         ensure_race_assets(region, None)
         return
-    say(f"  found {game}")
-    mdb = game / info["data"] / "Persistent" / "master" / "master.mdb"
+    client = "DMM GAMES" if info.get("client") == "dmm" else "Steam"
+    say(f"  found {game} ({client} {info['exe']})")
+    persistent = persistent_dir(game, info)
+    if info.get("client") == "dmm":
+        say(f"  game data: {persistent}")
+    mdb = persistent / "master" / "master.mdb"
     if not os.environ.get("MASTER_MDB_PATH"):
         if not mdb.exists():
             die(f"{mdb} is missing. Start the game once so it downloads its data, then re-run.")
@@ -324,9 +443,9 @@ def setup_game(region: str, info: dict, enable_redirect: bool = True) -> None:
             os.environ["UMA_EN_TEXT_MDB"] = str(gl_mdb)
         else:
             say("  note: Global isn't installed, so JP career events match on Japanese text only.")
-    ensure_race_assets(region, game / info["data"] / "Persistent")
-    reset_game_login_for_new_server(region, game / info["data"] / "Persistent")
-    _restore_ps_savedata(game, game / info["data"] / "Persistent", mdb, activate=enable_redirect)
+    ensure_race_assets(region, persistent)
+    reset_game_login_for_new_server(region, persistent)
+    _restore_ps_savedata(game, persistent, mdb, activate=enable_redirect)
     setup_hachimi_redirect(region, info, game, enabled=enable_redirect)
 
 
@@ -406,7 +525,7 @@ def _restore_ps_savedata(game: Path, persistent: Path, mdb: Path, activate: bool
 def _restore_official_savedata(game: Path, info: dict) -> None:
     """When stopping the private server, save the PS SaveData.db to
     SaveData.db.ps_bak and restore the official SaveData.db.bak -> SaveData.db."""
-    d_dir = game / info["data"] / "Persistent" / "d"
+    d_dir = persistent_dir(game, info) / "d"
     save = d_dir / "SaveData.db"
     off_bak = d_dir / "SaveData.db.bak"
     ps_bak = d_dir / "SaveData.db.ps_bak"
@@ -425,24 +544,60 @@ def _restore_official_savedata(game: Path, info: dict) -> None:
         pass
 
 
+HACHIMI_PROXY_DLLS = ("cri_mana_vpx.dll", "winhttp.dll", "version.dll", "opengl32.dll", "dxgi.dll")
+
+
+def find_hachimi_loader(game: Path, info: dict) -> Path | None:
+    """An existing Hachimi Edge loader: a proxy DLL in the game folder, or the
+    DotLocal folder (<exe>.local) the Hachimi installer creates for DMM."""
+    proxies = HACHIMI_PROXY_DLLS
+    if info.get("client") == "dmm":
+        # The Steam method (cri_mana_vpx.dll) last for DMM: prefer the proxies.
+        proxies = proxies[1:] + proxies[:1]
+    for name in proxies:
+        if (game / name).is_file():
+            return game / name
+    dot_local = game / (info["exe"] + ".local")
+    if dot_local.is_dir():
+        dll = next((p for p in sorted(dot_local.rglob("*.dll"))), None)
+        if dll:
+            return dll
+    return None
+
+
+def _download_hachimi(target: Path) -> None:
+    say(f"  Downloading latest Hachimi Edge from {HACHIMI_RELEASE_URL} ...")
+    try:
+        req = urllib.request.Request(HACHIMI_RELEASE_URL, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req) as resp, open(target, "wb") as f:
+            f.write(resp.read())
+        say(f"  installed Hachimi Edge -> {target.name}")
+    except Exception as e:
+        say(f"  warning: could not download Hachimi Edge automatically ({e}).")
+        say(f"  You can manually download hachimi.dll from Hachimi-Edge releases and save as {target.name} in the game folder.")
+
+
 def setup_hachimi_redirect(region: str, info: dict, game: Path, enabled: bool = True) -> None:
     step("Hachimi Edge & redirect plugin setup")
 
-    # 1. On Steam (Windows), Hachimi Edge is cri_mana_vpx.dll in the game root folder
-    hachimi_loader = game / "cri_mana_vpx.dll"
-    if not hachimi_loader.exists():
-        say("  Hachimi Edge loader not found in game folder.")
-        say(f"  Downloading latest Hachimi Edge from {HACHIMI_RELEASE_URL} ...")
-        try:
-            req = urllib.request.Request(HACHIMI_RELEASE_URL, headers={"User-Agent": "Mozilla/5.0"})
-            with urllib.request.urlopen(req) as resp, open(hachimi_loader, "wb") as f:
-                f.write(resp.read())
-            say(f"  installed Hachimi Edge -> {hachimi_loader.name}")
-        except Exception as e:
-            say(f"  warning: could not download Hachimi Edge automatically ({e}).")
-            say("  You can manually download hachimi.dll from Hachimi-Edge releases and save as cri_mana_vpx.dll in the game folder.")
+    # 1. Use the Hachimi Edge loader that is already installed, whatever its
+    #    method. Otherwise: on Steam it is cri_mana_vpx.dll in the game root;
+    #    on DMM it is installed with hachimi_installer.exe (DMM option), or
+    #    downloaded under the name given in UMA_HACHIMI_LOADER (e.g. winhttp.dll).
+    existing = find_hachimi_loader(game, info)
+    if existing:
+        say(f"  Hachimi Edge ({existing.relative_to(game)}): present")
+    elif info.get("client") == "dmm":
+        name = os.environ.get("UMA_HACHIMI_LOADER", "").strip()
+        if name:
+            _download_hachimi(game / Path(name).name)
+        else:
+            say("  Hachimi Edge loader not found in the DMM game folder.")
+            say("  Install it with hachimi_installer.exe (choose the DMM version), or set")
+            say("  UMA_HACHIMI_LOADER=winhttp.dll to let the launcher download it under that name.")
     else:
-        say(f"  Hachimi Edge ({hachimi_loader.name}): present")
+        say("  Hachimi Edge loader not found in game folder.")
+        _download_hachimi(game / "cri_mana_vpx.dll")
 
     # 2. Ensure game/hachimi folder exists
     hachimi_dir = game / "hachimi"
@@ -488,17 +643,21 @@ def setup_hachimi_redirect(region: str, info: dict, game: Path, enabled: bool = 
 
     # 5. Configure redirect.cfg in hachimi/ and in game folder
     target_server = f"https://127.0.0.1:{info['port']}"
+    # JP (Steam _Jpn or DMM umamusume.exe): force the plugin into JP mode.
+    owned = {"enabled": f"{'true' if enabled else 'false'}", "server": target_server}
+    if region == "jp":
+        owned["region"] = "jp"
     for target_cfg in [hachimi_dir / "redirect.cfg", game / "redirect.cfg"]:
         # Keep the plugin's other options (censor, client_log, custom_support...)
-        # and only force the two this launcher owns.
+        # and only force the ones this launcher owns.
         lines = []
         try:
             if target_cfg.is_file():
                 lines = [ln for ln in target_cfg.read_text(encoding="utf-8").splitlines()
-                         if ln.split("=", 1)[0].strip() not in ("enabled", "server")]
+                         if ln.split("=", 1)[0].strip() not in owned]
         except Exception:
             lines = []
-        cfg_content = "\n".join([f"enabled={'true' if enabled else 'false'}", f"server={target_server}", *lines]) + "\n"
+        cfg_content = "\n".join([*(f"{k}={v}" for k, v in owned.items()), *lines]) + "\n"
         try:
             target_cfg.write_text(cfg_content, encoding="utf-8")
         except Exception:
@@ -694,6 +853,9 @@ def main() -> None:
     ap.add_argument("--reload", action="store_true", help="dev only: restart on code edits")
     ap.add_argument("--mdb", metavar="FILE", help="use this master.mdb instead of the game install's")
     ap.add_argument("--game-dir", metavar="DIR", help="game folder (the one with the .exe), if not auto-detected")
+    ap.add_argument("--client", choices=("auto", "steam", "dmm"), default=os.environ.get("UMA_CLIENT", "auto"),
+                    help="JP only: Steam build (UmamusumePrettyDerby_Jpn.exe) or DMM build (umamusume.exe); "
+                         "auto picks whichever is installed")
     ap.add_argument("--yes", "-y", action="store_true", help="answer yes to every prompt")
     args = ap.parse_args()
     ASSUME_YES = args.yes
@@ -714,9 +876,10 @@ def main() -> None:
         rest = [a for a in sys.argv[1:] if a != "--reset-venv"]
         sys.exit(subprocess.call([str(VENV_PY), __file__, *rest], env=env))
 
+    info, game = resolve_install(args.region, args.client)
     key, cert = ensure_cert(info["cert"])
     ensure_engines()
-    setup_game(args.region, info, enable_redirect=not args.setup_only)
+    setup_game(args.region, info, enable_redirect=not args.setup_only, game=game)
     if args.setup_only:
         step("Setup complete")
         say("  All components, engines, game assets and Hachimi redirect plugin are ready.")
