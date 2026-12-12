@@ -37,7 +37,7 @@ export const icons = {
 export const icon = (name) => `<svg class="i" viewBox="0 0 24 24">${icons[name] || ""}</svg>`;
 
 // Bump to skip icon 404s browsers cached under the old one-day policy.
-export const ICON_VERSION = 2;
+export const ICON_VERSION = 3;
 const FALLBACK = { supportart: "support", card: "chara" };
 export const gameIcon = (kind, id, cls = "") => {
   if (!id) return `<span class="gicon ${cls} missing"></span>`;
