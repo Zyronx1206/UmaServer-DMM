@@ -99,7 +99,10 @@ def main():
     if missing:
         print(f'warning: skipped {missing}/{len(rows)} undownloaded bundle(s) missing from dat/', flush=True)
     if not result['race_param_define']:
-        raise FileNotFoundError('ast_race_paramdefine bundle not downloaded yet -- open the official game once and let it finish downloading data')
+        raise FileNotFoundError(
+            'Aset balapan (ast_race_paramdefine) belum terunduh di folder game -- buka game resmi sekali, '
+            'klik Menu di layar Title -> Download All (一括ダウンロード), lalu jalankan ulang UmaPS.'
+        )
     for course in result['course_sets'].values():
         m = course.get('master')
         if not m: continue

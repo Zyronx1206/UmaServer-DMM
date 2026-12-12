@@ -223,7 +223,7 @@ def ensure_engines() -> None:
                 binary.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(fallback, binary)
         if not binary.is_file():
-            die(f"Falta el motor precompilado {crate}. Vuelve a ejecutar la instalación desde UmaPS Admin.")
+            die(f"Mesin balapan {crate} tidak ditemukan. Jalankan ulang instalasi dari UmaPS Admin.")
         say(f"  {crate}: up to date")
 
 
@@ -490,7 +490,7 @@ def ensure_redirect_plugin(cargo: str | None = None) -> Path | None:
         if c.is_file():
             return c
 
-    say("  aviso: hachimi_redirect.dll no encontrado en runtime/ ni plugin/.")
+    say("  peringatan: hachimi_redirect.dll tidak ditemukan di runtime/ maupun plugin/.")
     return None
 
 

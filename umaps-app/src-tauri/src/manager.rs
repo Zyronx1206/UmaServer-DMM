@@ -118,10 +118,10 @@ fn ensure_project(root: &Path, app: &AppHandle) -> Result<(), String> {
         if local.trim() == remote {
             return Ok(());
         }
-        progress(app, "setup", 3.0, "Actualizando los archivos del servidor…");
+        progress(app, "setup", 3.0, "Memperbarui file server…");
         target_commit = Some(remote);
     } else {
-        progress(app, "setup", 3.0, "Descargando los archivos del servidor…");
+        progress(app, "setup", 3.0, "Mengunduh file server…");
         target_commit = latest_remote_commit();
     }
     let result = download_project(root);
@@ -130,9 +130,9 @@ fn ensure_project(root: &Path, app: &AppHandle) -> Result<(), String> {
             let _ = fs::write(root.join(VERSION_MARKER), sha);
         }
     } else if installed {
-        // Sin actualización seguimos con la copia existente.
+        // Jika gagal update, tetap pakai salinan lokal yang ada.
         if let Err(ref e) = result {
-            append_log(&format!("[setup] No se pudo actualizar el servidor: {e}"));
+            append_log(&format!("[setup] Gagal memperbarui server: {e}"));
         }
         return Ok(());
     }
@@ -157,7 +157,7 @@ $archive = Join-Path $tempDir 'project.zip'
 Download-File 'https://github.com/Zyronx1206/UmaServer-DMM/archive/refs/heads/main.zip' $archive
 Expand-Archive -LiteralPath $archive -DestinationPath $tempDir
 $source = Join-Path $tempDir 'UmaServer-DMM-main'
-if (!(Test-Path -LiteralPath (Join-Path $source 'server/launcher.py'))) { throw 'El archivo descargado no contiene el servidor.' }
+if (!(Test-Path -LiteralPath (Join-Path $source 'server/launcher.py'))) { throw 'File yang diunduh tidak berisi server.' }
 New-Item -ItemType Directory -Force -Path $env:UMASERVER_PROJECT | Out-Null
 Copy-Item -Path (Join-Path $source '*') -Destination $env:UMASERVER_PROJECT -Recurse -Force
 $resolvedTemp = (Resolve-Path -LiteralPath $tempDir).Path
@@ -167,17 +167,17 @@ if ($resolvedTemp.StartsWith($tempRoot, [StringComparison]::OrdinalIgnoreCase)) 
         let output = hidden(Command::new("powershell.exe")
             .args(["-NoProfile", "-NonInteractive", "-Command", script])
             .env("UMASERVER_PROJECT", root))
-            .output().map_err(|e| format!("No se pudo descargar el servidor: {e}"))?;
+            .output().map_err(|e| format!("Gagal mengunduh server: {e}"))?;
         if !output.status.success() {
-            return Err(format!("No se pudieron preparar los archivos del servidor: {}", String::from_utf8_lossy(&output.stderr).trim()));
+            return Err(format!("Gagal menyiapkan file server: {}", String::from_utf8_lossy(&output.stderr).trim()));
         }
         if !root.join("server").join("launcher.py").is_file() {
-            return Err("La descarga no contiene el servidor esperado.".into());
+            return Err("File unduhan tidak berisi server yang diharapkan.".into());
         }
         return Ok(());
     }
     #[cfg(not(windows))]
-    Err("Coloca la aplicación dentro de la carpeta del proyecto.".into())
+    Err("Letakkan aplikasi di dalam folder proyek.".into())
 }
 
 fn portable_python() -> PathBuf {
@@ -187,7 +187,7 @@ fn portable_python() -> PathBuf {
 }
 
 fn ensure_runtime(root: &Path, app: &AppHandle) -> Result<(), String> {
-    progress(app, "setup", 7.0, "Preparando los componentes del servidor…");
+    progress(app, "setup", 7.0, "Menyiapkan komponen server…");
     let copies = [
         ("runtime/race_exact_rs.exe", "server/race_exact_rs/target/release/race_exact_rs.exe"),
         ("runtime/race_engine_rs.exe", "server/race_engine_rs/target/release/race_engine_rs.exe"),
@@ -212,15 +212,15 @@ fn ensure_runtime(root: &Path, app: &AppHandle) -> Result<(), String> {
         "runtime/tpk_ar-0.2.4-py3-none-any.whl",
     ];
     if !required.iter().all(|p| root.join(p).is_file()) {
-        return Err("Faltan componentes en los archivos del servidor.".into());
+        return Err("Komponen mesin balapan/plugin hilang di file server.".into());
     }
     Ok(())
 }
 
 fn configure_portable_paths(root: &Path) -> Result<(), String> {
-    let home = portable_python().parent().ok_or("No se encontró la carpeta del entorno.")?.to_path_buf();
+    let home = portable_python().parent().ok_or("Folder lingkungan Python tidak ditemukan.")?.to_path_buf();
     let paths = format!("python313.zip\n.\nLib\\site-packages\n{}\n{}\nimport site\n", root.display(), root.join("server").display());
-    fs::write(home.join("python313._pth"), paths).map_err(|e| format!("No se pudo configurar el entorno: {e}"))
+    fs::write(home.join("python313._pth"), paths).map_err(|e| format!("Gagal mengonfigurasi lingkungan Python: {e}"))
 }
 
 fn ensure_python(root: &Path, app: &AppHandle) -> Result<PathBuf, String> {
@@ -234,10 +234,10 @@ fn ensure_python(root: &Path, app: &AppHandle) -> Result<PathBuf, String> {
         configure_portable_paths(root)?;
         if hidden(Command::new(&python).args(["-m", "pip", "--version"])).status().is_ok_and(|s| s.success()) { return Ok(python); }
     }
-    progress(app, "venv", 12.0, "Preparando el entorno privado del servidor…");
+    progress(app, "venv", 12.0, "Menyiapkan Python portabel untuk server…");
     #[cfg(windows)]
     {
-        let home = python.parent().ok_or("No se encontró la carpeta del entorno.")?;
+        let home = python.parent().ok_or("Folder lingkungan Python tidak ditemukan.")?;
         let script = r#"$ErrorActionPreference='Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
 function Download-File($url, $dest) {
@@ -251,7 +251,7 @@ $tempDir=Join-Path $env:TEMP ('umaserver-python-'+[guid]::NewGuid().ToString('N'
 New-Item -ItemType Directory -Path $tempDir | Out-Null
 $archive=Join-Path $tempDir 'python.zip'
 Download-File 'https://www.python.org/ftp/python/3.13.2/python-3.13.2-embed-amd64.zip' $archive
-if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne '1E803610B140CBF69DFA2CEAAEB39651BEF75A239C381289E827C30862A27B93') { throw 'La descarga del entorno no coincide con la versión esperada.' }
+if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne '1E803610B140CBF69DFA2CEAAEB39651BEF75A239C381289E827C30862A27B93') { throw 'File unduhan Python tidak sesuai versi yang diharapkan.' }
 New-Item -ItemType Directory -Path $env:UMASERVER_PYTHON -Force | Out-Null
 Expand-Archive -LiteralPath $archive -DestinationPath $env:UMASERVER_PYTHON -Force
 $pipArchive=Join-Path $tempDir 'pip.zip'
@@ -263,15 +263,15 @@ $resolved=(Resolve-Path -LiteralPath $tempDir).Path; $tempRoot=[IO.Path]::GetFul
 if ($resolved.StartsWith($tempRoot,[StringComparison]::OrdinalIgnoreCase)) { Remove-Item -LiteralPath $resolved -Recurse -Force }
 "#;
         let output = hidden(Command::new("powershell.exe").args(["-NoProfile", "-NonInteractive", "-Command", script]).env("UMASERVER_PYTHON", home).env("UMASERVER_PROJECT", root))
-            .output().map_err(|e| format!("No se pudo preparar el entorno: {e}"))?;
-        if !output.status.success() { return Err(format!("No se pudo preparar el entorno: {}", String::from_utf8_lossy(&output.stderr).trim())); }
+            .output().map_err(|e| format!("Gagal menyiapkan lingkungan Python: {e}"))?;
+        if !output.status.success() { return Err(format!("Gagal menyiapkan lingkungan Python: {}", String::from_utf8_lossy(&output.stderr).trim())); }
         configure_portable_paths(root)?;
-        let check = hidden(Command::new(&python).args(["-m", "pip", "--version"])).output().map_err(|e| format!("No se pudo iniciar el entorno: {e}"))?;
-        if !check.status.success() { return Err(format!("El entorno no pudo iniciarse: {}", String::from_utf8_lossy(&check.stderr).trim())); }
+        let check = hidden(Command::new(&python).args(["-m", "pip", "--version"])).output().map_err(|e| format!("Gagal menjalankan lingkungan Python: {e}"))?;
+        if !check.status.success() { return Err(format!("Lingkungan Python gagal dijalankan: {}", String::from_utf8_lossy(&check.stderr).trim())); }
         return Ok(python);
     }
     #[cfg(not(windows))]
-    Err("La instalación automática está disponible para Windows.".into())
+    Err("Instalasi otomatis hanya tersedia untuk Windows.".into())
 }
 
 fn configure_runtime_env(cmd: &mut Command, py: &Path) {
@@ -531,7 +531,7 @@ fn run_setup_sync(app: &AppHandle) -> Result<(), String> {
         app,
         "setup",
         10.0,
-        "Iniciando verificación e instalación automática de UmaPS…",
+        "Memulai pemeriksaan & instalasi otomatis UmaPS…",
     );
 
     let launcher = root.join("server").join("launcher.py");
@@ -556,7 +556,7 @@ fn run_setup_sync(app: &AppHandle) -> Result<(), String> {
 
     let mut child = cmd
         .spawn()
-        .map_err(|e| format!("No se pudo ejecutar launcher.py: {e}"))?;
+        .map_err(|e| format!("Gagal menjalankan launcher.py: {e}"))?;
 
     let stderr = child.stderr.take().map(|err| {
         let handle = app.clone();
@@ -577,42 +577,42 @@ fn run_setup_sync(app: &AppHandle) -> Result<(), String> {
                     app,
                     "venv",
                     20.0,
-                    "Configurando entorno virtual Python y paquetes…",
+                    "Menyiapkan lingkungan Python dan paket…",
                 );
             } else if trimmed.starts_with("== TLS certificate") {
                 progress(
                     app,
                     "cert",
                     40.0,
-                    "Verificando certificados TLS para el servidor…",
+                    "Memeriksa sertifikat TLS untuk server…",
                 );
             } else if trimmed.starts_with("== Race engines") {
                 progress(
                     app,
                     "rust",
                     55.0,
-                    "Verificando motores de simulación de carreras (Rust)…",
+                    "Memeriksa mesin simulasi balapan (Rust)…",
                 );
             } else if trimmed.starts_with("== Game install") {
                 progress(
                     app,
                     "assets",
                     72.0,
-                    "Extrayendo circuitos y assets desde la instalación del juego…",
+                    "Mengekstrak lintasan dan aset dari instalasi game…",
                 );
             } else if trimmed.starts_with("== Hachimi Edge") {
                 progress(
                     app,
                     "hachimi",
                     88.0,
-                    "Instalando Hachimi Edge y configurando plugin de redirección…",
+                    "Memasang Hachimi Edge dan mengatur plugin redirect…",
                 );
             } else if trimmed.starts_with("== Setup complete") {
                 progress(
                     app,
                     "done",
                     100.0,
-                    "Entorno, motores y parche Hachimi configurados correctamente.",
+                    "Lingkungan, mesin balapan, dan patch Hachimi berhasil dikonfigurasi.",
                 );
             } else if !trimmed.is_empty() {
                 progress(app, "setup", 65.0, trimmed.to_string());
@@ -624,7 +624,7 @@ fn run_setup_sync(app: &AppHandle) -> Result<(), String> {
     if let Some(t) = stderr { let _ = t.join(); }
     if !status.success() {
         return Err(
-            format!("El proceso de configuración automática terminó con {status}. Revisa el registro inferior."),
+            format!("Proses instalasi otomatis berhenti dengan {status}. Periksa log di bawah."),
         );
     }
     Ok(())
@@ -731,7 +731,7 @@ pub async fn manager_setup(app: AppHandle, m: State<'_, Manager>) -> Result<Stri
     {
         let mut b = m.busy.lock().unwrap();
         if *b {
-            return Err("Ya hay una operación en curso.".into());
+            return Err("Proses lain sedang berjalan.".into());
         }
         *b = true;
     }
@@ -746,9 +746,9 @@ pub async fn manager_setup(app: AppHandle, m: State<'_, Manager>) -> Result<Stri
                 &app,
                 "done",
                 100.0,
-                "Todo instalado y configurado automáticamente.",
+                "Semua komponen berhasil dipasang dan dikonfigurasi.",
             );
-            Ok("Instalación y parcheo completados.".into())
+            Ok("Instalasi dan patch selesai.".into())
         }
         Err(err) => {
             progress(&app, "error", 0.0, &err);
@@ -761,13 +761,13 @@ pub async fn manager_setup(app: AppHandle, m: State<'_, Manager>) -> Result<Stri
 pub async fn manager_start(app: AppHandle, m: State<'_, Manager>) -> Result<String, String> {
     let st = compute_status(&m);
     if st.server_running && st.admin_ready {
-        return Ok("El servidor ya está en ejecución.".into());
+        return Ok("Server sudah berjalan.".into());
     }
 
     {
         let mut b = m.busy.lock().unwrap();
         if *b {
-            return Err("Ya hay una operación en curso.".into());
+            return Err("Proses lain sedang berjalan.".into());
         }
         *b = true;
     }
@@ -785,10 +785,10 @@ pub async fn manager_start(app: AppHandle, m: State<'_, Manager>) -> Result<Stri
 
         // If already running after setup, we're good
         if port_open(game_port) && port_open(admin_port) {
-            return Ok("Servidor activo y conectado.".into());
+            return Ok("Server aktif dan terhubung.".into());
         }
 
-        progress(&app, "start", 92.0, "Iniciando servidor UmaPS y panel API…");
+        progress(&app, "start", 92.0, "Menjalankan server UmaPS dan panel API…");
 
         let venv_py = root
             .join("server")
@@ -798,7 +798,7 @@ pub async fn manager_start(app: AppHandle, m: State<'_, Manager>) -> Result<Stri
         let py = if venv_py.exists() {
             venv_py
         } else {
-            find_python(&root).ok_or("No se encontró Python.")?
+            find_python(&root).ok_or("Python tidak ditemukan.")?
         };
 
         let log_file = OpenOptions::new()
@@ -833,7 +833,7 @@ pub async fn manager_start(app: AppHandle, m: State<'_, Manager>) -> Result<Stri
 
         let child = cmd
             .spawn()
-            .map_err(|e| format!("Error al lanzar el servidor: {e}"))?;
+            .map_err(|e| format!("Gagal menjalankan server: {e}"))?;
         *m.server.lock().unwrap() = Some(child);
 
         // Wait up to 45 seconds for both ports (CDN check + uvicorn boot)
@@ -845,19 +845,19 @@ pub async fn manager_start(app: AppHandle, m: State<'_, Manager>) -> Result<Stri
                     "done",
                     100.0,
                     format!(
-                        "Servidor UmaPS ({}) activo en https://127.0.0.1:{}",
+                        "Server UmaPS ({}) aktif di https://127.0.0.1:{}",
                         settings.region.to_uppercase(),
                         game_port
                     ),
                 );
-                return Ok("Servidor iniciado correctamente.".into());
+                return Ok("Server berhasil dijalankan.".into());
             }
             if let Ok(mut guard) = m.server.lock() {
                 if let Some(ref mut ch) = *guard {
                     if let Ok(Some(status)) = ch.try_wait() {
                         *guard = None;
                         return Err(format!(
-                            "El servidor se cerró inesperadamente al iniciar (código {:?}). Revisa el registro.",
+                            "Server berhenti mendadak saat dinyalakan (kode {:?}). Periksa log di bawah.",
                             status.code()
                         ));
                     }
@@ -865,7 +865,7 @@ pub async fn manager_start(app: AppHandle, m: State<'_, Manager>) -> Result<Stri
             }
         }
 
-        Err("El servidor tardó demasiado en abrir los puertos. Revisa el registro.".into())
+        Err("Server terlalu lama membuka port. Periksa log di bawah.".into())
     }
     .await;
 
@@ -883,8 +883,8 @@ pub fn manager_stop(app: AppHandle, m: State<'_, Manager>) -> Result<String, Str
     shutdown(&m);
     kill_port_processes(game_port);
     kill_port_processes(admin_port);
-    progress(&app, "done", 100.0, "Servidor detenido.");
-    Ok("Servidor detenido.".into())
+    progress(&app, "done", 100.0, "Server dihentikan.");
+    Ok("Server dihentikan.".into())
 }
 
 #[tauri::command]
