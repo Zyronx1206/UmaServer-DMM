@@ -1,109 +1,122 @@
 <div align="center">
 
-<img src="umaps-app/public/icon.png" alt="UmaServer" width="140" />
+<img src="umaps-app/public/icon.png" alt="UmaServer-DMM" width="140" />
 
-# UmaServer
+# UmaServer-DMM
 
-**Servidor privado de *Umamusume: Pretty Derby* (Global & JP) con aplicación de escritorio y panel UmaPS Admin**
+**Private Server *Umamusume: Pretty Derby* untuk DMM GAMES JP (`umamusume.exe`) & Steam (Global / JP), lengkap dengan Admin Panel Bahasa Indonesia**
 
-[![Release](https://img.shields.io/github/v/release/jhon1466/UmaServer?style=plastic&color=ec4899&label=release)](https://github.com/jhon1466/UmaServer/releases/latest)
-[![Downloads](https://img.shields.io/github/downloads/jhon1466/UmaServer/total?style=plastic&color=f59e0b)](https://github.com/jhon1466/UmaServer/releases)
-[![Last commit](https://img.shields.io/github/last-commit/jhon1466/UmaServer?style=plastic&color=f59e0b)](https://github.com/jhon1466/UmaServer/commits)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue?style=plastic)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/Zyronx1206/UmaServer-DMM?style=plastic&color=f59e0b)](https://github.com/Zyronx1206/UmaServer-DMM/commits/main)
+[![Python](https://img.shields.io/badge/Python-3.11--3.14-3776AB?style=plastic&logo=python&logoColor=white)](https://www.python.org/)
+[![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=plastic)]()
+[![Client](https://img.shields.io/badge/Client-DMM%20JP%20%7C%20Steam-ec4899?style=plastic)]()
 
-![Python](https://img.shields.io/badge/Python-3.11+-3776AB?style=plastic&logo=python&logoColor=white)
-![Tauri](https://img.shields.io/badge/Tauri-2-24C8DB?style=plastic&logo=tauri&logoColor=white)
-![Windows](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D4?style=plastic)
-![Steam](https://img.shields.io/badge/Steam-Global%20%7C%20JP-1b2838?style=plastic&logo=steam&logoColor=white)
+**Bahasa Indonesia** · [English](README.en.md) · [Español](README.es.md) · [简体中文](README.zh.md) · [日本語](README.ja.md)
 
-<a href="https://github.com/jhon1466/UmaServer/releases/latest"><img src="https://img.shields.io/badge/Descargar%20UmaPS-ec4899?style=plastic&logo=github&logoColor=white" alt="Descargar UmaPS" /></a>
-<a href="https://discord.gg/sfPVdxpv98"><img src="https://img.shields.io/badge/%C3%9Anete%20a%20Discord-5865F2?style=plastic&logo=discord&logoColor=white" alt="Discord" /></a>
-
-**Español** · [English](README.en.md) · [简体中文](README.zh.md) · [日本語](README.ja.md)
-
-Servidor Global (`https://127.0.0.1:8443` · Admin `8189`) · Servidor JP (`https://127.0.0.1:8444` · Admin `8190`)
+Server JP (`https://127.0.0.1:8444` · Admin `http://localhost:8190`) · Server Global (`https://127.0.0.1:8443` · Admin `http://localhost:8189`)
 
 </div>
 
 ---
 
-## Comunidad
+## Tentang Fork Ini
 
-<div align="center">
+Repositori ini adalah **fork modifikasi** dari [**jhon1466/UmaServer**](https://github.com/jhon1466/UmaServer) (dimodifikasi mulai **12 Desember 2026**) yang menambahkan dukungan penuh untuk **client DMM GAMES JP (`umamusume.exe`)**, antarmuka Admin Panel berbahasa **Indonesia**, serta beberapa perbaikan kompatibilitas client JP terbaru.
 
-<a href="https://discord.gg/sfPVdxpv98"><img src="https://img.shields.io/badge/Discord-%C3%9Anete%20a%20Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=404EED" alt="Discord" height="40" /></a>
-
-¿Dudas, errores o sugerencias? Únete al **servidor de Discord**: ahí se anuncian las actualizaciones, se reportan fallos y se ayuda con la instalación.
-
-</div>
-
----
-
-## ¿Qué puedes hacer en el juego?
-
-UmaServer emula localmente el servidor de *Umamusume: Pretty Derby* para las versiones de **Steam Global** y **Steam JP**, con motor de simulación de carreras en Rust y control total sobre tu cuenta y eventos.
-
-### Modo Carrera (Training / Single Mode)
-
-- **15 escenarios jugables** (según región y `master.mdb`): URA Finale, Unity Cup, Make a New Track (Trackblazer), Grand Live, Grand Masters, Project L'Arc, U.A.F. Ready GO!, Great Food Festival, Run! Mecha Umamusume, The Twinkle Legends, Design Your Island, Yukoma Hot Springs, Beyond Dreams, Festa y Ramen.
-- **Simulación completa de carreras en Rust** (`race_exact_rs` / `race_engine_rs`) con datos de pista extraídos automáticamente de tu instalación del juego.
-- **Eventos de historia, eventos secretos, cartas Pal, pistas de habilidades, evolución de skills (JP), chispas/herencia (Inspiration) y epítetos/títulos**, además de guardado de veteranas entrenadas.
-
-### Modos Competitivos y Carreras
-
-- **Team Trials (`team_stadium`)**: edición de equipos, ascensos de clase, cajas de victoria, generación de rivales y uso completo de ítems de carrera (*Pleasing Parfait*, *Sunshine/Rainfall Doll*, *Inner/Outer Post Raffle Ball*).
-- **Champions Meeting**: fases completas (selección de liga, Ronda 1, Ronda 2 y Finales) con control de reloj/fases y pools de oponentes desde el panel.
-- **League of Heroes**: modo completo con ítems de carrera y puntuación por rondas.
-- **Daily Races, Daily Legend Races y Legend Races**.
-- **Practice Races, Room Matches y Main Story Races**.
-
-### Eventos y Actividades
-
-- **Story Events**, **Agnes Tachyon's Factor Research**, **Trainer Aptitude Test** (*Training Challenge*), **Challenge Match**, **Team Building**, **Transfer Requests**, **Campaign Walking**, **Map Events**, **Login Bonuses** y **Misiones**.
-- Programación y sincronización de fechas (`date_sync` y `event_schedule`) para activar o revivir eventos y temas de pantalla principal cuando quieras.
-
-### Gacha, Tienda y Colección
-
-- **Scouts / Gacha**: pools reales de `master.mdb`, pools permanentes ampliados, intercambio por pity, historial de tiradas, probabilidad personalizable (`gacha_odds.json`) y selección de banners activos (`banner_lineup`).
-- **Personajes y Cartas de Soporte**: subir estrellas (uncap), nivel de potencial/talento, limit break, vínculos, archivo de historias, caja de regalos (`Present Box`), tiendas y tienda de Carats (modo instantáneo o recibo).
-- **Cartas de soporte personalizadas y packs (`custom_support` / `.umapack`)**.
-- **Conciertos (Live Theater), Jukebox, Historias, Galerías, Círculos y Amigos**.
-
-### Panel de Administración UmaPS (`umaps-app.exe`)
-
-- **Instalación y arranque en un clic**: configura entorno Python, certificados TLS, motores Rust, extracción de assets de pista, **Hachimi Edge** y el plugin `hachimi_redirect.dll`.
-- **Sincronización segura tras parches de Steam**: detecta cuando Steam actualiza el juego, respalda `SaveData.db`, permite bajar el nuevo `master.mdb` y assets oficiales, y restaura tu cuenta y la redirección automáticamente.
-- **Gestión completa de cuentas**: editar Carats, monedas, ítems, personajes, cartas de soporte, veteranas, perfil y exportar/importar partidas.
-- **Ajustes de pruebas (`client_config.json`)**: probabilidad forzada de SSR (`force_ssr_rate`), tasa de fallo de entrenamiento (`force_failure_rate`), multiplicadores de ganancia/vínculo/pistas, recuperación de TP/RP y control de `servertime`.
+### Perubahan Utama di `UmaServer-DMM`
+- **Dukungan Client DMM GAMES JP (`umamusume.exe`):**
+  - Deteksi otomatis lokasi instalasi DMM JP lewat `dmmgame.cnf` maupun folder default (`C:\Umamusume`, `D:\Umamusume`, `Program Files\DMM GAMES\Umamusume`).
+  - Prioritas folder data `umamusume_Data/Persistent` dengan fallback otomatis ke `AppData\LocalLow\Cygames\umamusume`.
+  - Mendukung loader Hachimi Edge yang sudah terpasang (`umamusume.exe.local\apphelp.dll`, `winhttp.dll`, `version.dll`, `opengl32.dll`, `dxgi.dll`, `cri_mana_vpx.dll`).
+  - Plugin `runtime/hachimi_redirect.dll` (Windows x64) sudah dikompilasi ulang dengan deteksi `umamusume.exe`, opsi `region=jp` di `redirect.cfg`, serta sensor `dmm_viewer_id` & `dmm_onetime_token`.
+- **Admin Panel Bahasa Indonesia & Auto-Reconnect:**
+  - Bahasa default **Indonesia (`ID`)** dengan pilihan `ID | EN | ES`.
+  - Otomatis memilih region sesuai server yang aktif (`JP` di port `8190`) dan **auto-reconnect** tanpa perlu refresh browser berkali-kali.
+  - Ekstraksi tekstur ikon item, karakter, kartu support, dan skill langsung dari aset lokal game (`Persistent/meta` + `dat/`) dengan fallback ke GameTora.
+- **Perbaikan Fitur JP:**
+  - Implementasi endpoint **Transfer Rotation** (`transfer/rotation_index`, `transfer/rotation_detail`, `transfer/rotation_exec_multi`).
+  - Perbaikan layar **Pilih Warisan** (*Succession Legacy*) agar tidak menampilkan teks placeholder.
+  - Filter otomatis banner **Stamp Sheet Gacha** yang belum didukung agar layar Gacha tidak soft-lock.
+  - Opsi `custom_support=true` aktif otomatis di `redirect.cfg` untuk **Studio Support Kustom**.
 
 ---
 
-## Requisitos
+## Fitur Utama
 
-- **Windows 10 u 11**.
-- **Umamusume: Pretty Derby** instalado en **Steam** (Global y/o JP) y abierto al menos una vez para descargar `Persistent/master/master.mdb`.
-- **Python 3.11+** y conexión a Internet (para la primera instalación de dependencias y Hachimi Edge).
-
----
-
-## Inicio rápido
-
-1. Descarga **umaps-app.exe** desde [Releases](https://github.com/jhon1466/UmaServer/releases/latest) y ábrelo.
-2. En **Servidor y juego**, elige tu región (**Global** o **JP**) y pulsa **Instalar y arrancar**.
-   - La primera ejecución descarga/prepara el servidor, extrae los circuitos desde tu instalación de Steam e instala `hachimi_redirect.dll`.
-3. Abre **Panel de administración** para gestionar tu cuenta, banners, eventos o ajustes del servidor.
-4. Inicia el juego desde Steam o desde el botón **Jugar Umamusume** de la aplicación.
-
-> **Puertos por defecto**: Global usa HTTPS `8443` (Panel `http://localhost:8189`) y JP usa HTTPS `8444` (Panel `http://localhost:8190`).
+- **15 Skenario Mode Karir (Training):** URA Finale, Unity Cup, Grand Live, Trackblazer, Grand Masters (Venus), Project L'Arc, U.A.F. Ready GO!, Great Food Festival (Cook), Run! Mecha Umamusume, The Twinkle Legends, Design Your Island (Pioneer), Yukoma Onsen, Beyond Dreams (Breeders), Ramen, dan Shuntaisai (Festa).
+- **Simulasi Balapan Rust (`race_exact_rs` / `race_engine_rs`)** memakai geometri lintasan asli dari instalasi game kamu.
+- **Gacha, Koleksi & Studio Support Kustom:** Gacha berbasis `master.mdb`, pity exchange, custom banner/odds, unlock & max karakter/support card, serta pembuatan Custom Support Card (`.umapack`).
+- **Admin Panel Web (`http://localhost:8190`):** Atur Carat, Monies, TP/RP, Item, Karakter (Uma), Uma Veteran, Kartu Support, Mode Karir, Pengaturan Karir, dan kirim hadiah langsung lewat **Kotak Hadiah (Mail / Present Box)**.
+- **Backup Save Resmi Otomatis:** `SaveData.db` resmi otomatis di-backup ke `SaveData.db.bak` saat server berjalan, dan dikembalikan otomatis saat server dihentikan (`Ctrl+C`).
 
 ---
 
-## Compilar la aplicación de escritorio (`umaps-app.exe`)
+## Persyaratan
 
-En la carpeta `umaps-app`:
+- **Windows 10 / 11 (64-bit)**.
+- **Python 3.12** *(disarankan; mendukung 3.11 – 3.14. Hindari Python 3.15 karena `apsw-sqlite3mc` belum menyediakan prebuilt wheel Windows)*.
+- **Umamusume: Pretty Derby** versi **DMM GAMES JP** (`umamusume.exe`) atau **Steam** (Global / JP) yang sudah pernah dibuka minimal sekali agar `master.mdb` dan `meta` tersedia.
+- **Hachimi Edge** terpasang di folder game (untuk DMM, pasang menggunakan `hachimi_installer.exe` dengan opsi DMM).
 
+---
+
+## Cara Instalasi & Menjalankan (DMM JP)
+
+### 1. Clone Repositori
 ```bash
+git clone https://github.com/Zyronx1206/UmaServer-DMM.git
+cd UmaServer-DMM
+```
+
+### 2. Jalankan Server
+**Cara paling mudah (klik 2x):**
+- Klik 2x file **`Start-UmaServer-DMM.bat`** di folder repo.
+
+**Atau lewat terminal (Git Bash / PowerShell):**
+```bash
+py -3.12 server/launcher.py --region jp --client dmm
+```
+*(Jika folder game tidak terdeteksi otomatis, tambahkan `--game-dir "C:\Path\Ke\Folder\Umamusume"`).*
+
+### 3. Mainkan Game
+1. Tunggu sampai terminal menampilkan `Uvicorn running on https://127.0.0.1:8444` dan Admin Panel terbuka di `http://localhost:8190`.
+2. Nyalakan VPN JP → buka **DMM Game Player** → klik **Play** Umamusume JP seperti biasa.
+3. Setelah selesai bermain, tutup game lalu tekan **`Ctrl+C`** di terminal launcher agar redirect dimatikan (`enabled=false`) dan `SaveData.db` resmi dikembalikan.
+
+### Tips Admin Panel (Tanpa Restart Game)
+- **Kirim Karakter / Carat / Item instan:** buka **Lainnya → Mail → Kirim hadiah**, lalu klaim di **Kotak Hadiah** dalam game.
+- **Edit langsung di menu *Uma (Karakter)* / *Dompet*:** klik **Simpan**, lalu di dalam game pilih **Menu → Kembali ke Layar Judul (`タイトルへ戻る`) → Tap to Start** (tidak perlu menutup `umamusume.exe`).
+
+---
+
+## Build Aplikasi Desktop (`.exe`)
+
+Project aplikasi desktop Tauri ada di folder `umaps-app/`. Kamu bisa mem-build `.exe` sendiri di Windows:
+```bash
+cd umaps-app
 npm ci
 npm run tauri:build
 ```
+Atau jalankan workflow **Build Desktop App (Windows)** di tab **GitHub Actions** repositori ini untuk menghasilkan file `umaps-app.exe` otomatis.
 
-El ejecutable se genera en `umaps-app/src-tauri/target/release/umaps-app.exe`.
+---
+
+## Kontribusi
+
+Kontribusi sangat terbuka! Silakan baca [CONTRIBUTING.md](CONTRIBUTING.md) untuk panduan membuat branch, pengujian, dan Pull Request.
+
+---
+
+## Lisensi & Atribusi
+
+Proyek ini adalah **perangkat lunak sumber terbuka (open source)** di bawah lisensi [**GNU Affero General Public License v3.0 (AGPL-3.0)**](LICENSE) — mengikuti lisensi proyek asal.
+
+- **Proyek Asal (Upstream):** [`jhon1466/UmaServer`](https://github.com/jhon1466/UmaServer) (AGPL-3.0).
+- **Modifikasi Fork Ini (`Zyronx1206/UmaServer-DMM`):** Dukungan DMM GAMES JP, plugin redirect `umamusume.exe`, Admin Panel Bahasa Indonesia & ekstraksi ikon lokal, Transfer Rotation JP, dan perbaikan kompatibilitas client JP.
+- Sesuai **AGPL-3.0**:
+  - Kamu bebas menggunakan, memodifikasi, dan mendistribusikan ulang kode ini.
+  - Setiap versi modifikasi atau server publik yang dijalankan dari kode ini **wajib** tetap menggunakan lisensi **AGPL-3.0**, menyertakan pemberitahuan perubahan & atribusi, serta menyediakan kode sumbernya secara terbuka.
+  - Perangkat lunak disediakan *"sebagaimana adanya" (AS IS)* tanpa jaminan apa pun.
+
+*Umamusume: Pretty Derby* adalah merek dagang milik Cygames, Inc. Proyek ini adalah proyek komunitas non-komersial dan tidak berafiliasi dengan Cygames atau DMM GAMES.

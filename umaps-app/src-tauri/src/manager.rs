@@ -90,7 +90,7 @@ fn latest_remote_commit() -> Option<String> {
     {
         let script = r#"$ErrorActionPreference='Stop'
 [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 -bor [Net.SecurityProtocolType]::Tls13
-(Invoke-RestMethod -UseBasicParsing -TimeoutSec 15 -Headers @{ 'User-Agent'='UmaServer-Admin'; 'Accept'='application/vnd.github+json' } -Uri 'https://api.github.com/repos/jhon1466/UmaServer/commits/main').sha
+(Invoke-RestMethod -UseBasicParsing -TimeoutSec 15 -Headers @{ 'User-Agent'='UmaServer-Admin'; 'Accept'='application/vnd.github+json' } -Uri 'https://api.github.com/repos/Zyronx1206/UmaServer-DMM/commits/main').sha
 "#;
         let out = hidden(Command::new("powershell.exe").args(["-NoProfile", "-NonInteractive", "-Command", script]))
             .output()
@@ -154,9 +154,9 @@ function Download-File($url, $dest) {
 $tempDir = Join-Path $env:TEMP ('umaserver-install-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $tempDir | Out-Null
 $archive = Join-Path $tempDir 'project.zip'
-Download-File 'https://github.com/jhon1466/UmaServer/archive/refs/heads/main.zip' $archive
+Download-File 'https://github.com/Zyronx1206/UmaServer-DMM/archive/refs/heads/main.zip' $archive
 Expand-Archive -LiteralPath $archive -DestinationPath $tempDir
-$source = Join-Path $tempDir 'UmaServer-main'
+$source = Join-Path $tempDir 'UmaServer-DMM-main'
 if (!(Test-Path -LiteralPath (Join-Path $source 'server/launcher.py'))) { throw 'El archivo descargado no contiene el servidor.' }
 New-Item -ItemType Directory -Force -Path $env:UMASERVER_PROJECT | Out-Null
 Copy-Item -Path (Join-Path $source '*') -Destination $env:UMASERVER_PROJECT -Recurse -Force
@@ -365,6 +365,40 @@ fn detect_game_dir(region: &str) -> Option<PathBuf> {
         let direct = r.join(folder_name);
         if direct.join(exe_name).exists() {
             return Some(direct);
+        }
+    }
+
+    // DMM GAMES JP fallback (umamusume.exe via dmmgame.cnf or common folders)
+    if region == "jp" {
+        let mut dmm_dirs: Vec<PathBuf> = Vec::new();
+        if let Some(appdata) = std::env::var_os("APPDATA") {
+            let cnf = PathBuf::from(appdata).join("dmmgameplayer5").join("dmmgame.cnf");
+            if let Ok(txt) = fs::read_to_string(cnf) {
+                if let Ok(v) = serde_json::from_str::<serde_json::Value>(&txt) {
+                    if let Some(items) = v.get("contents").and_then(|c| c.as_array()) {
+                        for item in items {
+                            let pid = item.get("productId").and_then(|x| x.as_str()).unwrap_or("");
+                            if pid.to_ascii_lowercase().contains("umamusume") {
+                                if let Some(p) = item.get("detail").and_then(|d| d.get("path")).and_then(|x| x.as_str()) {
+                                    dmm_dirs.push(PathBuf::from(p));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        dmm_dirs.extend([
+            PathBuf::from(r"C:\Umamusume"),
+            PathBuf::from(r"D:\Umamusume"),
+            PathBuf::from(r"E:\Umamusume"),
+            PathBuf::from(r"C:\Program Files\DMM GAMES\Umamusume"),
+            PathBuf::from(r"C:\Program Files (x86)\DMM GAMES\Umamusume"),
+        ]);
+        for dir in dmm_dirs {
+            if dir.join("umamusume.exe").exists() {
+                return Some(dir);
+            }
         }
     }
     None
@@ -649,7 +683,7 @@ fn disable_redirect_cfg() {
                 let _ = fs::write(&target, out.join("\n") + "\n");
             }
         }
-        for data_dir in ["UmamusumePrettyDerby_Data", "UmamusumePrettyDerby_Jpn_Data"] {
+        for data_dir in ["UmamusumePrettyDerby_Data", "UmamusumePrettyDerby_Jpn_Data", "umamusume_Data"] {
             let d_dir = game.join(data_dir).join("Persistent").join("d");
             let save = d_dir.join("SaveData.db");
             let off_bak = d_dir.join("SaveData.db.bak");
@@ -878,8 +912,9 @@ pub async fn manager_set_game_dir(
     let p = Path::new(&dir);
     if !p.join("UmamusumePrettyDerby.exe").exists()
         && !p.join("UmamusumePrettyDerby_Jpn.exe").exists()
+        && !p.join("umamusume.exe").exists()
     {
-        return Err("En esa carpeta no se encontró UmamusumePrettyDerby.exe.".into());
+        return Err("Folder game tidak berisi UmamusumePrettyDerby.exe atau umamusume.exe.".into());
     }
     let mut s = load_settings();
     s.game_dir = Some(dir);
@@ -892,15 +927,19 @@ pub fn manager_play() -> Result<(), String> {
     let s = load_settings();
     let dir = s
         .game_dir
-        .ok_or("Primero selecciona o detecta la carpeta del juego.")?;
-    let exe_name = if s.region == "jp" {
-        "UmamusumePrettyDerby_Jpn.exe"
+        .ok_or("Pilih atau deteksi folder game terlebih dahulu.")?;
+    let p = Path::new(&dir);
+    let exe = if s.region == "jp" {
+        if p.join("umamusume.exe").exists() {
+            p.join("umamusume.exe")
+        } else {
+            p.join("UmamusumePrettyDerby_Jpn.exe")
+        }
     } else {
-        "UmamusumePrettyDerby.exe"
+        p.join("UmamusumePrettyDerby.exe")
     };
-    let exe = Path::new(&dir).join(exe_name);
     if !exe.exists() {
-        return Err(format!("No se encontró {exe_name} en {dir}"));
+        return Err(format!("Executable tidak ditemukan di {dir}"));
     }
     Command::new(&exe)
         .current_dir(&dir)
