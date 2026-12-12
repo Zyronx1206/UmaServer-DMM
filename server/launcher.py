@@ -651,12 +651,19 @@ def setup_hachimi_redirect(region: str, info: dict, game: Path, enabled: bool = 
         # Keep the plugin's other options (censor, client_log, custom_support...)
         # and only force the ones this launcher owns.
         lines = []
+        has_custom_support = False
         try:
             if target_cfg.is_file():
-                lines = [ln for ln in target_cfg.read_text(encoding="utf-8").splitlines()
-                         if ln.split("=", 1)[0].strip() not in owned]
+                for ln in target_cfg.read_text(encoding="utf-8").splitlines():
+                    k = ln.split("=", 1)[0].strip()
+                    if k == "custom_support":
+                        has_custom_support = True
+                    if k not in owned:
+                        lines.append(ln)
         except Exception:
             lines = []
+        if not has_custom_support:
+            lines.append("custom_support=true")
         cfg_content = "\n".join([*(f"{k}={v}" for k, v in owned.items()), *lines]) + "\n"
         try:
             target_cfg.write_text(cfg_content, encoding="utf-8")

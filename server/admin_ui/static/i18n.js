@@ -335,8 +335,385 @@ export const DICT_ES = {
   "Training gain": "Ganancia de entrenamiento"
 };
 
+export const DICT_ID = {
+  "Users": "Pengguna",
+  "Raw save": "Data Save",
+  "Support cards": "Kartu Support",
+  "Custom Support Cards": "Kartu Support Kustom",
+  "Custom support cards": "Kartu Support Kustom",
+  "Custom support studio": "Studio Support Kustom",
+  "Umas": "Uma (Karakter)",
+  "Legacy umas": "Uma Veteran",
+  "Veterans": "Veteran",
+  "Career": "Mode Karir",
+  "Tuning": "Pengaturan Karir",
+  "Races": "Balapan",
+  "Items": "Item",
+  "Items & wallet": "Item & Dompet",
+  "Wallet": "Dompet",
+  "Characters": "Karakter",
+  "More": "Lainnya",
+  "History": "Riwayat",
+  "Errors": "Error",
+  "Race workshop": "Workshop Balapan",
+  "Maximize": "Perbesar",
+  "Close (Esc)": "Tutup (Esc)",
+  "Pick something from the sidebar · Alt+1–9": "Pilih menu di sidebar · Alt+1–9",
+  "Connected": "Terhubung ke server",
+  "Lost the admin panel server": "Koneksi ke server panel terputus",
+  "Lost the admin panel server.": "Koneksi ke server panel terputus (mencoba menghubungkan ulang…)",
+  "Loading master data": "Memuat data master",
+  "Default account": "Akun default",
+  "Account to edit": "Akun yang diedit",
+  "Search…": "Cari…",
+  "Search": "Cari",
+  "Cancel": "Batal",
+  "OK": "OK",
+  "Save": "Simpan",
+  "Save changes": "Simpan perubahan",
+  "Save wallet": "Simpan dompet",
+  "Delete": "Hapus",
+  "Create": "Buat",
+  "Import": "Impor",
+  "Export": "Ekspor",
+  "Copy": "Salin",
+  "Reload": "Muat ulang",
+  "Discard": "Batalkan",
+  "Reset": "Reset",
+  "Reset filters": "Reset filter",
+  "Edit": "Edit",
+  "All": "Semua",
+  "All groups": "Semua grup",
+  "Any": "Apa saja",
+  "None": "Tidak ada",
+  "Some": "Sebagian",
+  "Owned": "Dimiliki",
+  "Missing": "Belum dimiliki",
+  "Not owned": "Belum dimiliki",
+  "not owned": "belum dimiliki",
+  "owned only": "hanya yang dimiliki",
+  "Not max": "Belum maks",
+  "Below cap": "Di bawah batas",
+  "At cap": "Sudah maks",
+  "Loading…": "Memuat…",
+  "Sort": "Urutkan",
+  "Newest": "Terbaru",
+  "Oldest": "Terlama",
+  "Clear": "Bersihkan",
+  "Clear all": "Bersihkan semua",
+  "Remove": "Hapus",
+  "Remove all": "Hapus semua",
+  "Unlock": "Buka kunci",
+  "Unlock all": "Buka semua",
+  "Max all": "Maksimalkan semua",
+  "Set all": "Atur semua",
+  "Set all shown": "Atur semua yg tampil",
+  "Set owned": "Atur yg dimiliki",
+  "Select shown": "Pilih yg tampil",
+  "Fill field": "Isi semua",
+  "Fill to max": "Isi penuh",
+  "Give": "Berikan",
+  "Give all": "Berikan semua",
+  "Apply": "Terapkan",
+  "Publish": "Terbitkan",
+  "Enable": "Aktifkan",
+  "Disable": "Nonaktifkan",
+  "Tick all": "Centang semua",
+  "Untick all": "Hapus centang",
+  "Done": "Selesai",
+  "Close": "Tutup",
+  "Dismiss": "Tutup",
+  "Try again": "Coba lagi",
+  "Review": "Tinjau",
+  "Resume": "Lanjutkan",
+  "Drop": "Buang",
+  "Duplicate": "Duplikat",
+  "Clone": "Kloning",
+  "Undo": "Urungkan",
+  "Roll": "Acak",
+  "Go": "Mulai",
+  "Pick": "Pilih",
+  "Lock": "Kunci",
+  "Lock all": "Kunci semua",
+  "Uncap": "Uncap",
+  "Active": "Aktif",
+  "Options": "Opsi",
+  "Results": "Hasil",
+  "Standings": "Klasemen",
+  "Winner": "Pemenang",
+  "Wins": "Menang",
+  "State": "Status",
+  "Time": "Waktu",
+  "Created": "Dibuat",
+  "Description": "Deskripsi",
+  "Danger zone": "Zona berbahaya",
+  "Deletion": "Penghapusan",
+  "Merge": "Gabungkan",
+  "Last seen": "Terakhir aktif",
+  "Name": "Nama",
+  "Name, outfit or id": "Nama, kostum, atau ID",
+  "Uma name": "Nama Uma",
+  "Character": "Karakter",
+  "Viewer id": "ID Pemain",
+  "Carats": "Carat",
+  "Save size": "Ukuran save",
+  "New save…": "Save baru…",
+  "Pick a user.": "Pilih pengguna.",
+  "No users.": "Belum ada pengguna.",
+  "in career": "sedang karir",
+  "no login": "belum login",
+  "never": "belum pernah",
+  "just now": "baru saja",
+  "min ago": "mnt lalu",
+  "h ago": "jam lalu",
+  "d ago": "hari lalu",
+  "No keys.": "Tidak ada key.",
+  "Filter keys": "Filter key",
+  "Name or viewer id": "Nama atau ID pemain",
+  "Free carats": "Carat Gratis",
+  "Paid carats": "Carat Berbayar",
+  "Money": "Uang (Monies)",
+  "Monies (item 59)": "Monies (item 59)",
+  "Training & race points": "Poin Training & Balapan",
+  "TP": "TP",
+  "RP": "RP",
+  "characters": "karakter",
+  "Export save": "Ekspor save",
+  "Exporting": "Mengekspor...",
+  "Save profile": "Simpan profil",
+  "Saving profile": "Menyimpan profil...",
+  "Profile saved": "Profil berhasil disimpan",
+  "Set password": "Atur kata sandi",
+  "Setting password": "Mengatur kata sandi...",
+  "Password set": "Kata sandi diatur",
+  "Reset password": "Reset kata sandi",
+  "Resetting password": "Mereset kata sandi...",
+  "Password reset: the next link login sets it": "Kata sandi direset: login berikutnya akan menyetel yang baru",
+  "Delete this account?": "Hapus akun ini?",
+  "Type the viewer id": "Ketik ID pemain",
+  "to confirm.": "untuk konfirmasi.",
+  "Account deleted": "Akun dihapus",
+  "Deleting": "Menghapus...",
+  "Copy another viewer's save onto this one": "Salin save pemain lain ke akun ini",
+  "Source viewer id": "ID pemain sumber",
+  "Save copied": "Save berhasil disalin",
+  "Copying save": "Menyalin save...",
+  "Import save": "Impor save",
+  "Imported": "Berhasil diimpor",
+  "Importing": "Mengimpor...",
+  "New Global save": "Save Global Baru",
+  "New JP save": "Save JP Baru",
+  "Creates an empty save; the server seeds the rest on that viewer's first login.": "Membuat save kosong; server akan mengisi sisanya saat login pertama.",
+  "Save created": "Save dibuat",
+  "Creating save": "Membuat save...",
+  "Trainer": "Trainer",
+  "Trainer name": "Nama Trainer",
+  "Leader uma": "Uma Utama",
+  "Comment": "Komentar",
+  "Honor": "Gelar",
+  "Honor / Title": "Gelar / Title",
+  "Link password": "Kata sandi tautan",
+  "New link password": "Kata sandi tautan baru",
+  "The next link login with any password sets the new one": "Login berikutnya dengan sandi apa pun akan menyimpan sandi baru",
+  "Clear unclaimed": "Bersihkan yg belum diklaim",
+  "Clear the whole present box?": "Kosongkan semua kotak hadiah?",
+  "Send a present": "Kirim hadiah",
+  "Both 999,999,999": "Keduanya 999.999.999",
+  "Filter umas": "Filter Uma",
+  "Filter Umas": "Filter Uma",
+  "Add uma…": "Tambah Uma…",
+  "Add Uma…": "Tambah Uma…",
+  "Max all umas": "Maksimalkan semua Uma",
+  "Max all Umas": "Maksimalkan semua Uma",
+  "Unlock all umas": "Buka semua Uma",
+  "Unlock all Umas": "Buka semua Uma",
+  "Change uma or outfit": "Ganti Uma atau kostum",
+  "Rarity": "Kelangkaan",
+  "Base rarity": "Kelangkaan dasar",
+  "Stars": "Bintang",
+  "Awakening": "Awakening",
+  "Awakening:": "Awakening:",
+  "Potential": "Potensial",
+  "Potential (awakening)": "Potensial (Awakening)",
+  "Talent level": "Level Talenta",
+  "Awaken level": "Level Awaken",
+  "Pieces": "Star Piece",
+  "Piece": "Piece",
+  "Piece id": "ID Piece",
+  "Star pieces": "Star Piece",
+  "Costumes": "Kostum",
+  "Dress": "Kostum",
+  "Epithet": "Julukan",
+  "Bond": "Bond",
+  "Bond (love point)": "Poin Bond",
+  "Aptitudes": "Aptitude",
+  "Aptitude total": "Total Aptitude",
+  "Fans": "Fans",
+  "Fans:": "Fans:",
+  "Rating": "Rating",
+  "Rating score": "Skor Rating",
+  "Rank": "Peringkat",
+  "Rank from rating score": "Peringkat dari skor rating",
+  "Re-rank": "Hitung ulang peringkat",
+  "Turf": "Rumput",
+  "Dirt": "Tanah",
+  "Sprint": "Sprint",
+  "Mile": "Mile",
+  "Medium": "Menengah",
+  "Long": "Jauh",
+  "Front": "Depan (Nige)",
+  "Pace": "Kejar (Senko)",
+  "Late": "Tengah (Sashi)",
+  "End": "Akhir (Oikomi)",
+  "Awful": "Sangat Buruk",
+  "Bad": "Buruk",
+  "Normal": "Normal",
+  "Good": "Baik",
+  "Great": "Sangat Baik",
+  "Speed": "Speed",
+  "Stamina": "Stamina",
+  "Power": "Power",
+  "Guts": "Guts",
+  "Wit": "Wit",
+  "Wisdom": "Wit",
+  "Friend": "Teman",
+  "Group": "Grup",
+  "Filter cards": "Filter kartu",
+  "Add card…": "Tambah kartu…",
+  "Add a borrowable friend card": "Tambah kartu teman pinjaman",
+  "Max all cards": "Maksimalkan semua kartu",
+  "Unlock all cards": "Buka semua kartu",
+  "Limit break": "Limit Break (LB)",
+  "Level": "Level",
+  "EXP": "EXP",
+  "Favorite": "Favorit",
+  "Favourite": "Favorit",
+  "Favourites": "Favorit",
+  "Identity": "Identitas",
+  "Bonuses": "Bonus",
+  "Card identity": "Identitas kartu",
+  "Card title": "Judul kartu",
+  "Unique effect": "Efek unik",
+  "Training type": "Tipe latihan",
+  "Training bonuses": "Bonus latihan",
+  "Artwork": "Gambar",
+  "Collection icon": "Ikon koleksi",
+  "Training thumbnail": "Thumbnail latihan",
+  "Copies": "Salinan",
+  "Spare copies": "Salinan cadangan",
+  "Your custom cards": "Kartu kustom kamu",
+  "New card": "Kartu baru",
+  "Delete slot": "Hapus slot",
+  "Unsaved draft": "Draf belum disimpan",
+  "Abandon this career?": "Batalkan karir ini?",
+  "Complete this career?": "Selesaikan karir ini?",
+  "Park this career": "Simpan sementara karir ini",
+  "Park…": "Simpan sementara…",
+  "In career": "Sedang dalam karir",
+  "Not in career": "Tidak sedang karir",
+  "Turn": "Giliran",
+  "Scenario": "Skenario",
+  "Career tuning": "Pengaturan Karir",
+  "Stats": "Statistik",
+  "Energy": "Energi",
+  "Mood": "Mood",
+  "Mood:": "Mood:",
+  "Skill points": "Poin Skill",
+  "Skills": "Skill",
+  "Active skills": "Skill aktif",
+  "Add skills": "Tambah skill",
+  "Hint skills": "Skill hint",
+  "Hints": "Hint",
+  "Hint level": "Level hint",
+  "Stat hints": "Hint stat",
+  "Queue an event": "Antrekan event",
+  "Events": "Event",
+  "Choices": "Pilihan",
+  "Set turn": "Atur giliran",
+  "All 100": "Semua 100",
+  "All 1200": "Semua 1200",
+  "All 9999": "Semua 9999",
+  "All A": "Semua A",
+  "All S": "Semua S",
+  "9999 stats, S aptitudes, max rank, every skill": "Stat 9999, aptitude S, peringkat maks, semua skill",
+  "Add race": "Tambah balapan",
+  "Delete race?": "Hapus balapan?",
+  "Course": "Lintasan",
+  "Course map": "Peta lintasan",
+  "Race name": "Nama balapan",
+  "Race phase": "Fase balapan",
+  "Race setup": "Pengaturan balapan",
+  "Race style": "Gaya lari",
+  "Running style": "Gaya lari",
+  "Preferred running style": "Gaya lari favorit",
+  "Field": "Peserta",
+  "Field size": "Jumlah peserta",
+  "Elevation": "Elevasi",
+  "Distance": "Jarak",
+  "Surface": "Permukaan",
+  "Gate": "Gate",
+  "Lane": "Jalur",
+  "Slope": "Kemiringan",
+  "Uphill": "Tanjakan",
+  "Downhill": "Turunan",
+  "Corner": "Tikungan",
+  "Start delay": "Delay start",
+  "Spurt start": "Mulai spurt",
+  "Top speed m/s": "Kecepatan puncak (m/s)",
+  "HP left": "Sisa HP",
+  "HP at finish": "HP saat finis",
+  "Margin": "Jarak selisih",
+  "Skills fired": "Skill aktif",
+  "Skill call-outs on the map": "Penanda skill di peta",
+  "Show where each skill can activate": "Tampilkan lokasi aktivasi tiap skill",
+  "Click a runner to analyse it": "Klik pelari untuk analisis",
+  "Next runner": "Pelari berikutnya",
+  "Previous runner": "Pelari sebelumnya",
+  "Selected runner only": "Hanya pelari terpilih",
+  "Import racer": "Impor pelari",
+  "Import veteran": "Impor veteran",
+  "Re-simulate": "Simulasi ulang",
+  "Play / pause (Space)": "Putar / jeda (Spasi)",
+  "Restart (Home)": "Ulangi (Home)",
+  "Practice race slot": "Slot balapan latihan",
+  "Send to game": "Kirim ke game",
+  "Next practice race": "Balapan latihan berikutnya",
+  "No races yet": "Belum ada balapan",
+  "No runners yet": "Belum ada pelari",
+  "Winner reaches the goal": "Pemenang mencapai garis finis",
+  "Item name or id": "Nama atau ID item",
+  "Recovery": "Pemulihan",
+  "Training": "Latihan",
+  "Race": "Balapan",
+  "Scouting": "Gacha / Scout",
+  "Currency": "Mata Uang",
+  "Other": "Lainnya",
+  "Amount": "Jumlah",
+  "Gacha tickets": "Tiket Gacha",
+  "Consumables": "Item pakai",
+  "Grant all titles": "Buka semua gelar",
+  "Unlock every released song": "Buka semua lagu",
+  "Raise every item shown in this group to at least this many": "Naikkan semua item di grup ini minimal sejumlah ini",
+  "Set every owned item in this group to this many": "Atur semua item yang dimiliki di grup ini ke jumlah ini",
+  "Discard unsaved edits?": "Buang perubahan yang belum disimpan?",
+  "Load it into the editor anyway": "Tetap muat ke editor",
+  "New state key": "Key state baru",
+  "Apply JSON": "Terapkan JSON",
+  "Use this JSON": "Gunakan JSON ini",
+  "All settings (JSON)": "Semua pengaturan (JSON)",
+  "Advanced runner data (JSON)": "Data lanjutan pelari (JSON)",
+  "Undo over later changes?": "Urungkan melewati perubahan setelahnya?",
+  "Operations": "Operasi",
+  "No history": "Belum ada riwayat",
+  "Server knobs": "Pengaturan server",
+  "Failure rate": "Tingkat gagal",
+  "Training gain": "Bonus latihan"
+};
+
+const DICTS = { es: DICT_ES, id: DICT_ID };
+
 export function getLang() {
-  return prefs.get("uiLang", "es");
+  return prefs.get("uiLang", "id");
 }
 
 export function setLang(lang) {
@@ -346,24 +723,26 @@ export function setLang(lang) {
 
 export function t(text) {
   if (!text || typeof text !== "string") return text;
-  if (getLang() !== "es") return text;
+  const dict = DICTS[getLang()];
+  if (!dict) return text;
   const trimmed = text.trim();
-  if (DICT_ES[trimmed]) {
-    return text.replace(trimmed, DICT_ES[trimmed]);
+  if (dict[trimmed]) {
+    return text.replace(trimmed, dict[trimmed]);
   }
   return text;
 }
 
 function translateNode(node) {
-  if (!node) return;
+  const lang = getLang();
+  const dict = DICTS[lang];
+  if (!node || !dict) return;
   if (node.nodeType === Node.TEXT_NODE) {
     const val = node.nodeValue;
     if (val && val.trim().length > 0) {
       const trimmed = val.trim();
-      if (DICT_ES[trimmed]) {
-        node.nodeValue = val.replace(trimmed, DICT_ES[trimmed]);
-      } else {
-        // Handle common dynamic patterns like "X of Y · Region"
+      if (dict[trimmed]) {
+        node.nodeValue = val.replace(trimmed, dict[trimmed]);
+      } else if (lang === "es") {
         let mod = val;
         mod = mod.replace(/\bof\b/g, "de")
                  .replace(/\bkeys\b/g, "claves")
@@ -379,6 +758,26 @@ function translateNode(node) {
                  .replace(/\bViewer id\b/g, "ID jugador")
                  .replace(/\bSave size\b/g, "Tamaño partida");
         if (mod !== val) node.nodeValue = mod;
+      } else if (lang === "id") {
+        let mod = val;
+        mod = mod.replace(/\bof\b/g, "dari")
+                 .replace(/\bkeys\b/g, "key")
+                 .replace(/\bcharacters\b/g, "karakter")
+                 .replace(/\bin career\b/g, "sedang karir")
+                 .replace(/\bno login\b/g, "belum login")
+                 .replace(/\bnever\b/g, "belum pernah")
+                 .replace(/\bjust now\b/g, "baru saja")
+                 .replace(/\bmin ago\b/g, "mnt lalu")
+                 .replace(/\bh ago\b/g, "jam lalu")
+                 .replace(/\bd ago\b/g, "hari lalu")
+                 .replace(/\bLast seen\b/g, "Terakhir aktif")
+                 .replace(/\bViewer id\b/g, "ID Pemain")
+                 .replace(/\bSave size\b/g, "Ukuran save")
+                 .replace(/\bnot in collection\b/g, "belum dimiliki")
+                 .replace(/\bin collection\b/g, "dimiliki")
+                 .replace(/\bselected\b/g, "dipilih")
+                 .replace(/\bowned\b/g, "dimiliki");
+        if (mod !== val) node.nodeValue = mod;
       }
     }
   } else if (node.nodeType === Node.ELEMENT_NODE) {
@@ -389,8 +788,8 @@ function translateNode(node) {
       const val = node.getAttribute(attr);
       if (val) {
         const trimmed = val.trim();
-        if (DICT_ES[trimmed]) {
-          node.setAttribute(attr, val.replace(trimmed, DICT_ES[trimmed]));
+        if (dict[trimmed]) {
+          node.setAttribute(attr, val.replace(trimmed, dict[trimmed]));
         }
       }
     }
@@ -402,7 +801,7 @@ function translateNode(node) {
 }
 
 export function initI18n() {
-  if (getLang() !== "es") return;
+  if (!DICTS[getLang()]) return;
 
   // Translate existing document
   translateNode(document.body);
@@ -420,7 +819,7 @@ export function initI18n() {
   }
 
   const observer = new MutationObserver((mutations) => {
-    if (getLang() !== "es") return;
+    if (!DICTS[getLang()]) return;
     for (const m of mutations) {
       if (m.type === "childList") {
         for (const added of m.addedNodes) {

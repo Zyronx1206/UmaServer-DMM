@@ -54,13 +54,13 @@ export const esc = (v) => String(v ?? "").replace(/[&<>"']/g,
 export const fmt = (n) => (n === null || n === undefined ? "–" : typeof n === "number" ? n.toLocaleString() : String(n));
 export const bytes = (n) => n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : n >= 1024 ? `${(n / 1024).toFixed(1)} KB` : `${n || 0} B`;
 export function ago(ts) {
-  const es = getLang() === "es";
-  if (!ts) return es ? "nunca" : "never";
+  const lang = getLang();
+  if (!ts) return lang === "id" ? "belum pernah" : lang === "es" ? "nunca" : "never";
   const s = Math.max(0, Math.floor(Date.now() / 1000 - ts));
-  if (s < 60) return es ? "ahora mismo" : "just now";
-  if (s < 3600) return `${Math.floor(s / 60)} ${es ? "min atrás" : "min ago"}`;
-  if (s < 86400) return `${Math.floor(s / 3600)} ${es ? "h atrás" : "h ago"}`;
-  return `${Math.floor(s / 86400)} ${es ? "d atrás" : "d ago"}`;
+  if (s < 60) return lang === "id" ? "baru saja" : lang === "es" ? "ahora mismo" : "just now";
+  if (s < 3600) return `${Math.floor(s / 60)} ${lang === "id" ? "mnt lalu" : lang === "es" ? "min atrás" : "min ago"}`;
+  if (s < 86400) return `${Math.floor(s / 3600)} ${lang === "id" ? "jam lalu" : lang === "es" ? "h atrás" : "h ago"}`;
+  return `${Math.floor(s / 86400)} ${lang === "id" ? "hari lalu" : lang === "es" ? "d atrás" : "d ago"}`;
 }
 export const dateTime = (ts) => ts ? new Date(ts * 1000).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }) : "–";
 
@@ -100,7 +100,7 @@ export const REGION_NAME = { global: "Global", jp: "JP" };
 const saved = prefs.get("target", {});
 export const store = {
   preferEnglish: prefs.get("preferEnglish", true),
-  region: saved.region || "global",
+  region: saved.region || (location.port === "8190" ? "jp" : "global"),
   viewers: saved.viewers || {},           // region -> viewer id
   users: {},                              // region -> {default, users: [...]}
   catalogs: {},                           // region -> catalog.core
@@ -126,6 +126,24 @@ export const store = {
 export const userName = (u) => u ? (u.name || `Viewer ${u.id}`) : "–";
 
 // ------------------------------------------------------------ api
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+let reconnectTimer = null;
+
+function scheduleReconnect() {
+  if (reconnectTimer) return;
+  reconnectTimer = setInterval(async () => {
+    try {
+      const r = await fetch("/api/status", { cache: "no-store" });
+      if (!r.ok) return;
+      clearInterval(reconnectTimer);
+      reconnectTimer = null;
+      setConn(true);
+      await loadUsers(store.region);
+      await loadCatalog(store.region).catch(() => {});
+    } catch { /* still starting */ }
+  }, 2000);
+}
+
 // call(op, args) runs one worker operation for the current target.
 export async function call(op, args = {}, target = {}) {
   return (await callFull(op, args, target)).result;
@@ -133,16 +151,25 @@ export async function call(op, args = {}, target = {}) {
 
 // The same, returning {result, log} (log = what admin.py / career.py printed).
 export async function callFull(op, args = {}, { region = store.region, viewer = store.viewer } = {}) {
-  let res;
-  try {
-    res = await fetch(`/api/${region}/${op}`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ viewer, args: { ...args, _prefer_english: store.preferEnglish } }),
-    });
-  } catch (ex) {
+  let res, lastEx;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      res = await fetch(`/api/${region}/${op}`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ viewer, args: { ...args, _prefer_english: store.preferEnglish } }),
+      });
+      lastEx = null;
+      break;
+    } catch (ex) {
+      lastEx = ex;
+      if (attempt < 2) await sleep(400 * (attempt + 1));
+    }
+  }
+  if (lastEx) {
     setConn(false);
+    scheduleReconnect();
     const err = new Error("Lost the admin panel server.");
-    err.detail = String(ex);
+    err.detail = String(lastEx);
     throw err;
   }
   setConn(true);

@@ -76,7 +76,10 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, b"forbidden", "text/plain")
         path = urlsplit(self.path).path
         if path == "/api/status":
-            return self._json(200, self.server.pool.status())
+            import os
+            st = dict(self.server.pool.status())
+            st["default_region"] = os.environ.get("UMA_REGION", "global").strip().lower()
+            return self._json(200, st)
         if path.startswith("/custom-icons/"):
             import base64
             parts = path.strip("/").split("/")

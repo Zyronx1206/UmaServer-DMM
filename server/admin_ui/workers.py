@@ -37,7 +37,9 @@ def _master_env(region: str) -> dict:
     # Same defaults as start-server.sh: Global uses the repo's master.mdb, JP
     # the macOS Wine install; otherwise master_data probes the Steam paths.
     candidates = {"global": [ROOT / "master.mdb"],
-                  "jp": [Path(os.environ.get("UMA_WINEPREFIX", Path.home() / "Games/steam"))
+                  "jp": [Path(r"C:\Umamusume\umamusume_Data\Persistent\master\master.mdb"),
+                         Path.home() / "AppData/LocalLow/Cygames/umamusume/master/master.mdb",
+                         Path(os.environ.get("UMA_WINEPREFIX", Path.home() / "Games/steam"))
                          / "drive_c/Program Files (x86)/Steam/steamapps/common/UmamusumePrettyDerby_Jpn"
                          / "UmamusumePrettyDerby_Jpn_Data/Persistent/master/master.mdb"]}[region]
     found = next((str(p) for p in candidates if p.is_file()), None)

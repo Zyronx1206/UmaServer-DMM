@@ -204,8 +204,9 @@ document.addEventListener("keydown", (e) => {
 // ------------------------------------------------------------ start
 const lang = getLang();
 dockLanguage.innerHTML = `
-  <button class="reg-btn ${lang === "es" ? "on" : ""}" data-lang="es" title="Cambiar a Español">ES</button>
+  <button class="reg-btn ${lang === "id" ? "on" : ""}" data-lang="id" title="Bahasa Indonesia">ID</button>
   <button class="reg-btn ${lang === "en" ? "on" : ""}" data-lang="en" title="Switch to English">EN</button>
+  <button class="reg-btn ${lang === "es" ? "on" : ""}" data-lang="es" title="Cambiar a Español">ES</button>
 `;
 dockLanguage.addEventListener("click", (e) => {
   const b = e.target.closest("[data-lang]");
@@ -216,6 +217,24 @@ ui.open = openWindow;
 initI18n();
 renderRegion();
 renderTarget();
-loadUsers(store.region);
-loadCatalog(store.region).catch(() => {});
-for (const kind of prefs.get("open", null) ?? ["users"]) openWindow(kind);
+
+(async function boot() {
+  try {
+    const res = await fetch("/api/status", { cache: "no-store" });
+    if (res.ok) {
+      const st = await res.json();
+      if (st.default_region && (st.default_region === "jp" || st.default_region === "global")) {
+        const savedTarget = prefs.get("target", {});
+        if (!savedTarget.region || savedTarget.region !== st.default_region) {
+          store.region = st.default_region;
+          prefs.set("target", { region: store.region, viewers: store.viewers });
+          renderRegion();
+          renderTarget();
+        }
+      }
+    }
+  } catch { /* fallback to port-based default */ }
+  loadUsers(store.region);
+  loadCatalog(store.region).catch(() => {});
+  for (const kind of prefs.get("open", null) ?? ["users"]) openWindow(kind);
+})();
