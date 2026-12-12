@@ -26,7 +26,7 @@ pub struct Settings {
 }
 
 fn default_region() -> String {
-    "global".into()
+    "jp".into()
 }
 fn default_host() -> String {
     "127.0.0.1".into()

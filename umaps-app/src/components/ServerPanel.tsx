@@ -28,8 +28,6 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
   let timer: number | undefined;
   let unlisten: (() => void) | undefined;
 
-  const es = () => props.language === 'es';
-
   async function refresh() {
     try {
       const s = await invoke<ManagerStatus>('manager_status');
@@ -82,13 +80,13 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
     run(async () => {
       await invoke('manager_set_settings', { region: next, publicHost: host() });
       setRegion(next);
-      return es() ? `Región cambiada a ${next.toUpperCase()}` : `Switched region to ${next.toUpperCase()}`;
+      return `Region diubah ke ${next.toUpperCase()}`;
     });
 
   function copyDiag() {
     const s = status();
     const lines = [
-      `UmaPS Control Suite v${s?.appVersion ?? '1.0.0'} · region=${s?.settings.region ?? 'global'}`,
+      `UmaPS Control Suite v${s?.appVersion ?? '1.0.0'} · region=${s?.settings.region ?? 'jp'}`,
       `running=${s?.serverRunning} adminReady=${s?.adminReady} installed=${s?.installed}`,
       `venv=${s?.venvReady} cert=${s?.certReady} engines=${s?.enginesReady} assets=${s?.assetsReady} hachimi=${s?.patcherInGame}`,
       `gameDir=${s?.settings.gameDir ?? '-'}`,
@@ -98,7 +96,7 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
     ];
     void navigator.clipboard
       .writeText(lines.join('\n'))
-      .then(() => notify(es() ? 'Diagnóstico copiado al portapapeles' : 'Diagnostics copied'));
+      .then(() => notify('Diagnostik disalin ke clipboard'));
   }
 
   onMount(() => {
@@ -121,22 +119,18 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
   });
 
   const badgeText = () => {
-    if (status()?.serverRunning) return es() ? 'Encendido' : 'Running';
-    if (status()?.installed) return es() ? 'Detenido' : 'Stopped';
-    return es() ? 'Requiere Instalación' : 'Setup Needed';
+    if (status()?.serverRunning) return 'Aktif';
+    if (status()?.installed) return 'Berhenti';
+    return 'Perlu Instalasi';
   };
 
   return (
     <div class="flex flex-col gap-5">
       <div class="flex items-end justify-between">
         <div>
-          <h2 class="section-title">
-            {es() ? 'Servidor Local & Instalación Automática' : 'Local Server & Auto-Installer'}
-          </h2>
+          <h2 class="section-title">Server Lokal &amp; Instalasi Otomatis</h2>
           <p class="section-subtitle">
-            {es()
-              ? 'Instala el entorno Python, compila los motores Rust, extrae los circuitos del juego, configura Hachimi Edge e inicia UmaPS con un solo clic.'
-              : 'Automatically sets up Python venv, builds Rust race engines, extracts game courses, configures Hachimi Edge and runs UmaPS.'}
+            Otomatis menyiapkan Python, sertifikat TLS, mesin balapan Rust, ekstraksi lintasan game, Hachimi Edge, dan menjalankan UmaPS dalam satu klik.
           </p>
         </div>
         <span class={`tiny-chip ${status()?.serverRunning ? '' : 'muted-chip'}`}>
@@ -148,38 +142,28 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
       <section class="surface-card p-5">
         <div class="grid grid-cols-4 gap-4 text-[12px]">
           <div>
-            <div class="card-caption">{es() ? 'Servidor del Juego' : 'Game Server'}</div>
+            <div class="card-caption">Server Game</div>
             <div class="mt-1 flex items-center gap-2 text-[15px] font-extrabold">
               <span class={`status-dot ${status()?.serverRunning ? 'online' : ''}`} />
               {status()?.serverRunning
-                ? `HTTPS :${status()?.gamePort ?? 8443}`
-                : es()
-                  ? 'Apagado'
-                  : 'Offline'}
+                ? `HTTPS :${status()?.gamePort ?? 8444}`
+                : 'Mati'}
             </div>
           </div>
 
           <div>
-            <div class="card-caption">{es() ? 'Motor API & SQLite' : 'API Worker & SQLite'}</div>
+            <div class="card-caption">Mesin API &amp; SQLite</div>
             <div class="mt-1 text-[15px] font-extrabold">
               {status()?.adminReady
-                ? `Online (:${status()?.adminPort ?? 8189})`
-                : es()
-                  ? 'Detenido'
-                  : 'Stopped'}
+                ? `Online (:${status()?.adminPort ?? 8190})`
+                : 'Berhenti'}
             </div>
           </div>
 
           <div>
-            <div class="card-caption">{es() ? 'Estado de Componentes' : 'Components State'}</div>
+            <div class="card-caption">Status Komponen</div>
             <div class="mt-1 text-[15px] font-extrabold text-gold-300">
-              {status()?.installed
-                ? es()
-                  ? 'Listos y Verificados'
-                  : 'Ready & Verified'
-                : es()
-                  ? 'Autoinstalación Lista'
-                  : 'Auto-Setup Ready'}
+              {status()?.installed ? 'Siap & Terverifikasi' : 'Siap Instal Otomatis'}
             </div>
           </div>
 
@@ -189,18 +173,12 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
               fallback={
                 <button class="primary-button" disabled={working()} onClick={() => void startServer()}>
                   {working() ? <LoaderCircle size={14} class="animate-spin" /> : <Play size={14} />}
-                  {status()?.installed
-                    ? es()
-                      ? 'Iniciar Servidor'
-                      : 'Start Server'
-                    : es()
-                      ? 'Instalar y Arrancar'
-                      : 'Install & Start'}
+                  {status()?.installed ? 'Jalankan Server' : 'Instal & Jalankan'}
                 </button>
               }
             >
               <button class="danger-button" disabled={working()} onClick={() => void stopServer()}>
-                <Square size={14} /> {es() ? 'Detener' : 'Stop'}
+                <Square size={14} /> Hentikan
               </button>
             </Show>
 
@@ -208,10 +186,10 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
               class="quiet-button"
               disabled={working()}
               onClick={() => void setupAll()}
-              title={es() ? 'Verificar e instalar todos los componentes' : 'Verify and install all components'}
+              title="Periksa dan instal semua komponen"
             >
               <RefreshCw size={14} class={working() ? 'animate-spin' : ''} />
-              {es() ? 'Verificar Todo' : 'Verify All'}
+              Periksa Semua
             </button>
           </div>
         </div>
@@ -219,9 +197,9 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
         {/* Component Readiness Pills */}
         <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-white/[0.06] pt-4">
           <StepPill label="Python .venv" ok={Boolean(status()?.venvReady)} />
-          <StepPill label="Certificado TLS" ok={Boolean(status()?.certReady)} />
-          <StepPill label="Motores Rust (Exact & Sim)" ok={Boolean(status()?.enginesReady)} />
-          <StepPill label="Circuitos del Juego" ok={Boolean(status()?.assetsReady)} />
+          <StepPill label="Sertifikat TLS" ok={Boolean(status()?.certReady)} />
+          <StepPill label="Mesin Rust (Exact & Sim)" ok={Boolean(status()?.enginesReady)} />
+          <StepPill label="Lintasan Game" ok={Boolean(status()?.assetsReady)} />
           <StepPill label="Hachimi Edge + Redirect DLL" ok={Boolean(status()?.patcherInGame)} />
         </div>
 
@@ -253,12 +231,10 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
         <section class="surface-card p-5">
           <h3 class="card-title flex items-center gap-2">
             <Wrench size={15} class="text-gold-300" />
-            {es() ? 'Región del Servidor & Red' : 'Server Region & Network'}
+            Region Server &amp; Jaringan
           </h3>
           <p class="card-caption mb-3">
-            {es()
-              ? 'Selecciona la edición de Umamusume (Global en puerto 8443 o JP en puerto 8444).'
-              : 'Select the Umamusume edition (Global on port 8443 or JP on port 8444).'}
+            Pilih edisi Umamusume (Global Steam di port 8443 atau JP DMM / Steam di port 8444).
           </p>
 
           <div class="grid grid-cols-2 gap-2.5">
@@ -267,7 +243,7 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
               disabled={working()}
               onClick={() => void changeRegion('global')}
               class={`flex items-center justify-between rounded-xl border p-3 text-left transition ${
-                (status()?.settings.region ?? 'global') === 'global'
+                (status()?.settings.region ?? 'jp') === 'global'
                   ? 'border-turf-400 bg-turf-400/12 text-white'
                   : 'border-white/10 bg-black/20 text-ice-300 hover:border-white/20'
               }`}
@@ -276,7 +252,7 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
                 <div class="text-xs font-extrabold">Global (Steam EN)</div>
                 <div class="mt-0.5 text-[10px] text-ice-500">HTTPS :8443 · API :8189</div>
               </div>
-              <Show when={(status()?.settings.region ?? 'global') === 'global'}>
+              <Show when={(status()?.settings.region ?? 'jp') === 'global'}>
                 <Check size={15} class="text-turf-300" />
               </Show>
             </button>
@@ -286,16 +262,16 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
               disabled={working()}
               onClick={() => void changeRegion('jp')}
               class={`flex items-center justify-between rounded-xl border p-3 text-left transition ${
-                status()?.settings.region === 'jp'
+                (status()?.settings.region ?? 'jp') === 'jp'
                   ? 'border-gold-300 bg-gold-300/12 text-white'
                   : 'border-white/10 bg-black/20 text-ice-300 hover:border-white/20'
               }`}
             >
               <div>
-                <div class="text-xs font-extrabold">Japan (JP Edition)</div>
+                <div class="text-xs font-extrabold">Jepang (DMM / Steam JP)</div>
                 <div class="mt-0.5 text-[10px] text-ice-500">HTTPS :8444 · API :8190</div>
               </div>
-              <Show when={status()?.settings.region === 'jp'}>
+              <Show when={(status()?.settings.region ?? 'jp') === 'jp'}>
                 <Check size={15} class="text-gold-300" />
               </Show>
             </button>
@@ -314,14 +290,14 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
                 void run(
                   () =>
                     invoke('manager_set_settings', {
-                      region: status()?.settings.region ?? 'global',
+                      region: status()?.settings.region ?? 'jp',
                       publicHost: host(),
                     }),
-                  es() ? 'Configuración guardada' : 'Settings saved'
+                  'Pengaturan tersimpan'
                 )
               }
             >
-              {es() ? 'Guardar IP' : 'Save Host'}
+              Simpan IP
             </button>
           </div>
         </section>
@@ -329,27 +305,19 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
         <section class="surface-card p-5">
           <h3 class="card-title flex items-center gap-2">
             <Gamepad2 size={15} class="text-turf-300" />
-            {es() ? 'Cliente del Juego & Hachimi Edge' : 'Game Client & Hachimi Edge'}
+            Client Game &amp; Hachimi Edge
             <span class={`tiny-chip ml-auto ${status()?.patcherInGame ? '' : 'gold-chip'}`}>
-              {status()?.patcherInGame
-                ? es()
-                  ? 'Hachimi Instalado'
-                  : 'Hachimi Patched'
-                : es()
-                  ? 'No Parcheado'
-                  : 'Unpatched'}
+              {status()?.patcherInGame ? 'Hachimi Terpasang' : 'Belum Dipatch'}
             </span>
           </h3>
           <p class="card-caption mb-3">
-            {es()
-              ? 'Carpeta donde está UmamusumePrettyDerby.exe. Instala cri_mana_vpx.dll, hachimi_redirect.dll y redirect.cfg automáticamente.'
-              : 'Folder containing UmamusumePrettyDerby.exe. Automatically installs cri_mana_vpx.dll, hachimi_redirect.dll and redirect.cfg.'}
+            Folder berisi umamusume.exe (DMM JP) atau UmamusumePrettyDerby.exe (Steam). Otomatis memasang hachimi_redirect.dll dan redirect.cfg.
           </p>
 
           <div class="flex gap-2">
             <input
               class="input-field flex-1 font-mono text-[11px]"
-              placeholder="C:\Program Files (x86)\Steam\steamapps\common\UmamusumePrettyDerby"
+              placeholder="C:\Umamusume"
               value={gameDir()}
               onInput={(e) => setGameDir(e.currentTarget.value)}
             />
@@ -360,7 +328,7 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
                 void run(() => invoke('manager_set_game_dir', { gameDir: gameDir() }))
               }
             >
-              <ArrowDownToLine size={14} /> {es() ? 'Instalar Parche' : 'Install Patch'}
+              <ArrowDownToLine size={14} /> Pasang Patch
             </button>
           </div>
 
@@ -371,22 +339,18 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
               onClick={() => void run(() => invoke('manager_play'))}
               title={
                 status()?.serverRunning
-                  ? es()
-                    ? 'Ejecutar Umamusume Pretty Derby'
-                    : 'Launch Umamusume Pretty Derby'
-                  : es()
-                    ? 'Inicia primero el servidor local'
-                    : 'Start the local server first'
+                  ? 'Jalankan Umamusume Pretty Derby'
+                  : 'Jalankan server lokal terlebih dahulu'
               }
             >
-              <Play size={14} /> {es() ? 'Jugar Umamusume' : 'Launch Game'}
+              <Play size={14} /> Mainkan Umamusume
             </button>
 
             <button
               class="quiet-button"
               onClick={() => void invoke('manager_open_folder', { kind: 'game' })}
             >
-              <FolderOpen size={14} /> {es() ? 'Carpeta del Juego' : 'Game Folder'}
+              <FolderOpen size={14} /> Folder Game
             </button>
           </div>
         </section>
@@ -396,24 +360,22 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
       <section class="surface-card p-5">
         <div class="mb-3 flex items-center justify-between">
           <div>
-            <h3 class="card-title">{es() ? 'Registro del Servidor (logs/server.log)' : 'Server Log (logs/server.log)'}</h3>
+            <h3 class="card-title">Log Server (logs/server.log)</h3>
             <p class="card-caption">
-              {es()
-                ? 'Salida en tiempo real del lanzador, compilador Rust y peticiones HTTPS del juego.'
-                : 'Real-time output from the launcher, Rust compiler and game HTTPS requests.'}
+              Keluaran langsung dari launcher, mesin Rust, dan request HTTPS dari game.
             </p>
           </div>
           <div class="flex gap-2">
             <button class="quiet-button" onClick={() => void invoke('manager_open_folder', { kind: 'root' })}>
-              <FolderOpen size={14} /> {es() ? 'Abrir Raíz UmaPS' : 'Open UmaPS Root'}
+              <FolderOpen size={14} /> Buka Folder UmaPS
             </button>
             <button class="quiet-button" onClick={copyDiag}>
-              <Copy size={14} /> {es() ? 'Copiar Diagnóstico' : 'Copy Diagnostics'}
+              <Copy size={14} /> Salin Diagnostik
             </button>
           </div>
         </div>
         <pre class="max-h-[250px] min-h-[160px] overflow-auto rounded-xl border border-white/[0.06] bg-black/35 p-3.5 font-mono text-[11px] leading-relaxed text-ice-300">
-          {log() || (es() ? 'Esperando actividad del servidor…' : 'Waiting for server activity…')}
+          {log() || 'Menunggu aktivitas server…'}
         </pre>
       </section>
     </div>

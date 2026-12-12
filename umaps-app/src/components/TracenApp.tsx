@@ -14,16 +14,16 @@ export default function TracenApp() {
 
   return <div class="desktop-app">
     <header class="desktop-toolbar">
-      <div class="desktop-brand"><img src="/icon.png" alt="" /><strong>UmaPS Admin</strong></div>
+      <div class="desktop-brand"><img src="/icon.png" alt="" /><strong>UmaPS Admin · DMM</strong></div>
       <div class="desktop-actions">
-        <button class={`desktop-tab ${view() === 'admin' ? 'selected' : ''}`} onClick={() => setView('admin')}>Panel de administración</button>
-        <button class={`desktop-tab ${view() === 'server' ? 'selected' : ''}`} onClick={() => setView('server')}>Servidor y juego</button>
+        <button class={`desktop-tab ${view() === 'admin' ? 'selected' : ''}`} onClick={() => setView('admin')}>Panel Admin</button>
+        <button class={`desktop-tab ${view() === 'server' ? 'selected' : ''}`} onClick={() => setView('server')}>Server &amp; Game</button>
       </div>
-      <span class={`desktop-connection ${connected() ? 'online' : ''}`}><i />{connected() ? 'Panel conectado' : 'Panel desconectado'}</span>
+      <span class={`desktop-connection ${connected() ? 'online' : ''}`}><i />{connected() ? 'Panel terhubung' : 'Panel terputus'}</span>
     </header>
     <div class={`desktop-view-admin ${view() === 'admin' ? '' : 'desktop-view-hidden'}`}>
-      <Show when={connected()} fallback={<div class="desktop-offline"><h1>Panel de administración</h1><p>Inicia el servidor para cargar las cuentas y herramientas.</p><button class="desktop-tab selected" onClick={() => setView('server')}>Abrir servidor y juego</button></div>}>
-        <iframe title="Panel de administración de UmaPS" class="desktop-frame" src={`${serverUrl()}/`} />
+      <Show when={connected()} fallback={<div class="desktop-offline"><h1>Panel Admin</h1><p>Jalankan server terlebih dahulu untuk memuat akun dan fitur.</p><button class="desktop-tab selected" onClick={() => setView('server')}>Buka Server &amp; Game</button></div>}>
+        <iframe title="Panel Admin UmaPS" class="desktop-frame" src={`${serverUrl()}/`} />
       </Show>
     </div>
     <div class={`desktop-view-server ${view() === 'server' ? '' : 'desktop-view-hidden'}`}>
