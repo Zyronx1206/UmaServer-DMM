@@ -171,6 +171,28 @@ def handle_select_pickup(payload: dict) -> dict:
     return _ok({"select_pickup_info": copy.deepcopy(stored)})
 
 
+def _stampsheet_banner_ids() -> frozenset[int]:
+    """Gacha IDs that use the unimplemented JP Stamp Sheet gacha UI
+    (gacha_select_pickup_stampsheet_info_array). Omitting them from
+    gacha/index prevents placeholder UI (残り○回) and soft-locks on Pilih."""
+    ids: set[int] = set()
+    rows = master_data.query(
+        "SELECT name FROM sqlite_master WHERE type='table' AND "
+        "(lower(name) LIKE '%stampsheet%' OR lower(name) LIKE '%stamp_sheet%')")
+    for r in rows:
+        tbl = r["name"]
+        for col in ("gacha_id", "target_gacha_id"):
+            if master_data.has_column(tbl, col):
+                for row in master_data.query(f"SELECT DISTINCT {col} FROM \"{tbl}\" WHERE {col} > 0"):
+                    ids.add(int(row[0]))
+    if master_data.has_table("gacha_data"):
+        for col in ("stamp_sheet_id", "stampsheet_id", "select_pickup_stampsheet_id"):
+            if master_data.has_column("gacha_data", col):
+                for row in master_data.query(f"SELECT id FROM gacha_data WHERE {col} > 0"):
+                    ids.add(int(row[0]))
+    return frozenset(ids)
+
+
 def handle_gacha_index(payload: dict) -> dict:
     resp = gacha.handle_index(payload)
     data = resp.get("data")
@@ -181,6 +203,10 @@ def handle_gacha_index(payload: dict) -> dict:
     from .. import assets
     assets.filter_gacha_index(data)
     paid_gacha.decorate_index(full_state, data)
+    stamp_ids = _stampsheet_banner_ids()
+    if stamp_ids:
+        data["gacha_info_list"] = [
+            g for g in (data.get("gacha_info_list") or []) if g["id"] not in stamp_ids]
     listed = {g["id"] for g in data.get("gacha_info_list") or []}
     data["gacha_select_pickup_info_array"] = [
         copy.deepcopy(info) for gid, info in (full_state.get(PICKUP_KEY) or {}).items()
