@@ -19,10 +19,10 @@ export const [language, setLanguageSignal] = createSignal<Language>(
   (typeof localStorage !== 'undefined' && (localStorage.getItem('umaps.lang') as Language)) || 'es'
 );
 export const [region, setRegionSignal] = createSignal<Region>(
-  (typeof localStorage !== 'undefined' && (localStorage.getItem('umaps.region') as Region)) || 'global'
+  (typeof localStorage !== 'undefined' && (localStorage.getItem('umaps.region') as Region)) || 'jp'
 );
 export const [serverUrl, setServerUrlSignal] = createSignal<string>(
-  (typeof localStorage !== 'undefined' && localStorage.getItem('umaps.server_url')) || 'http://127.0.0.1:8189'
+  (typeof localStorage !== 'undefined' && localStorage.getItem('umaps.server_url')) || 'http://127.0.0.1:8190'
 );
 export const [currentViewer, setCurrentViewerSignal] = createSignal<string>(
   (typeof localStorage !== 'undefined' && localStorage.getItem('umaps.viewer')) || ''

@@ -494,7 +494,11 @@ pub fn compute_status(m: &Manager) -> Status {
 
     let patcher_in_game = settings.game_dir.as_deref().is_some_and(|d| {
         let g = Path::new(d);
-        g.join("cri_mana_vpx.dll").exists()
+        let has_loader = ["cri_mana_vpx.dll", "winhttp.dll", "version.dll", "opengl32.dll", "dxgi.dll"]
+            .iter()
+            .any(|name| g.join(name).is_file())
+            || g.join("umamusume.exe.local").is_dir();
+        has_loader
             && g.join("hachimi").join("hachimi_redirect.dll").exists()
             && g.join("hachimi").join("redirect.cfg").exists()
     });

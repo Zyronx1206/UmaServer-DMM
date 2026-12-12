@@ -16,7 +16,7 @@ import {
   Wrench,
 } from 'lucide-solid';
 import type { Language, ManagerProgress, ManagerStatus, Region } from '../types';
-import { notify, refreshAll, setRegion } from '../api';
+import { notify, refreshAll, region, setRegion } from '../api';
 
 export default function ServerPanel(props: { language: Language; onStarted: () => void }) {
   const [status, setStatus] = createSignal<ManagerStatus>();
@@ -32,6 +32,9 @@ export default function ServerPanel(props: { language: Language; onStarted: () =
     try {
       const s = await invoke<ManagerStatus>('manager_status');
       setStatus(s);
+      if (s.settings.region && s.settings.region !== region()) {
+        setRegion(s.settings.region as Region);
+      }
       if (s.settings.publicHost) setHost(s.settings.publicHost);
       if (!gameDir() && s.settings.gameDir) setGameDir(s.settings.gameDir);
       const tail = await invoke<string>('manager_log_tail', { lines: 140 });
