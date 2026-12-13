@@ -1015,9 +1015,15 @@ def preflight(endpoint, payload):
         log.warning("custom_support: %s refused (career holds a card outside the active pack)", endpoint)
         return False
     if endpoint.split("/")[0].startswith("single_mode") and _refs(career, ids) and (full.get("_custom_support_pack") or "") != (CURRENT_PACK.get() or ""):
-        log.warning("custom_support: %s refused (career pinned to pack %s, active %s)", endpoint,
-                    str(full.get("_custom_support_pack") or "none")[:8], (CURRENT_PACK.get() or "none")[:8])
-        return False
+        if not full.get("_custom_support_pack") and CURRENT_PACK.get():
+            log.info("custom_support: pinning unpinned career to active pack %s on %s",
+                     CURRENT_PACK.get()[:8], endpoint)
+            full["_custom_support_pack"] = CURRENT_PACK.get()
+            state.save_state(payload.get("viewer_id"), full)
+        else:
+            log.warning("custom_support: %s refused (career pinned to pack %s, active %s)", endpoint,
+                        str(full.get("_custom_support_pack") or "none")[:8], (CURRENT_PACK.get() or "none")[:8])
+            return False
     if endpoint == "support_card_deck/change_party" and hidden:
         decks = full.get("support_card_deck_state") or []
         updates = {d.get("deck_id") for d in payload.get("support_card_deck_array", [])}
@@ -1036,7 +1042,9 @@ def pin_career(endpoint, payload, response):
     m = manifest(CURRENT_PACK.get()) or {}
     trainee_cards, _ = _pack_trainees()
     pack_scens = {x["scenario_id"] for x in m.get("scenarios") or []}
-    if (m.get("events") or _refs(full.get("single_mode_team", {}), visible_ids())
+    vis = visible_ids()
+    if (m.get("events") or _refs(full.get("single_mode_team", {}), vis)
+            or _refs(payload, vis) or _refs(response, vis)
             or _trainee_refs(payload, trainee_cards, set()) or _scenario_ref(payload, pack_scens)):
         full["_custom_support_pack"] = CURRENT_PACK.get()
         state.save_state(payload["viewer_id"], full)
