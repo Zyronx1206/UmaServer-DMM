@@ -145,8 +145,66 @@ def charas_set(viewer, args):
             charas.append(row)
         row[field] = value
         n += 1
+    unlocked = 0
+    if field == "love_point" and value > 0:
+        unlocked = _unlock_cloths(full_state, ids_arg(args))
     save(viewer, full_state)
-    return {"changed": n}
+    return {"changed": n, "cloths": unlocked}
+
+
+def _released(start, now: str) -> bool:
+    if start in (None, "", 0):
+        return True
+    if isinstance(start, (int, float)) or str(start).isdigit():
+        import time
+        return int(start) <= int(time.time())
+    return str(start)[:19] <= now
+
+
+def _dress_columns() -> set:
+    try:
+        return {r[1] for r in M.query("PRAGMA table_info(dress_data)")}
+    except Exception:
+        return set()
+
+
+def _unlock_cloths(full_state: dict, chara_ids) -> int:
+    """Add every released outfit (casual/私服, alt racewear, etc.) of the given
+    characters to cloth_list_state so the client's dress-change list shows them."""
+    cloths = full_state.get("cloth_list_state")
+    if not isinstance(cloths, list):
+        from app.handlers.load import _load_seed
+        cloths = [dict(c) for c in (_load_seed().get("cloth_list") or []) if isinstance(c, dict)]
+        full_state["cloth_list_state"] = cloths
+    owned = {c.get("cloth_id") for c in cloths if isinstance(c, dict)}
+    cols = _dress_columns()
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    added = 0
+    for cid in chara_ids:
+        sql = "SELECT * FROM dress_data WHERE chara_id=?"
+        for r in M.query(sql, (int(cid),)):
+            did = int(r["id"])
+            if did in owned:
+                continue
+            if "start_time" in cols and not _released(r["start_time"], now):
+                continue
+            cloths.append({"cloth_id": did})
+            owned.add(did)
+            added += 1
+    return added
+
+
+@op("cloths.unlock", label="Outfits: unlock for {ids}")
+def cloths_unlock(viewer, args):
+    """Unlock all released outfits (including casual clothes) for the given characters."""
+    full_state = load(viewer)
+    ids = ids_arg(args)
+    if not ids:
+        ids = sorted({int(c.get("chara_id")) for c in full_state.get(collection.CHARA_LIST_KEY) or []
+                      if c.get("chara_id")})
+    added = _unlock_cloths(full_state, ids)
+    save(viewer, full_state)
+    return {"changed": added}
 
 
 # ------------------------------------------------------------------- mail ---

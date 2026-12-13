@@ -776,7 +776,10 @@ function translateNode(node) {
                  .replace(/\bnot in collection\b/g, "belum dimiliki")
                  .replace(/\bin collection\b/g, "dimiliki")
                  .replace(/\bselected\b/g, "dipilih")
-                 .replace(/\bowned\b/g, "dimiliki");
+                 .replace(/\bowned\b/g, "dimiliki")
+                 .replace(/\bUnlock outfits\b/g, "Buka semua kostum")
+                 .replace(/\boutfits unlocked\b/g, "kostum terbuka")
+                 .replace(/\(all\)/g, "(semua)");
         if (mod !== val) node.nodeValue = mod;
       }
     }

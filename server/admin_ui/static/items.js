@@ -122,7 +122,8 @@ export const itemsWin = {
           <div class="pane-foot act"><span class="grp">Field <select data-cf>${opts([["love_point", "Bond (love point)"], ["fan", "Fans"], ["training_num", "Careers run"], ["max_grade", "Best class"]], win.state.cf || "love_point")}</select>
             <input type="number" class="num wide" data-cv value="${win.state.cv ?? 9999}"></span>
             <label class="check"><input type="checkbox" data-cadd checked> add missing</label>
-            <button class="btn primary sm" data-a="charas" ${sel.size ? "" : "disabled"}>Set on ${sel.size}</button></div>`;
+            <button class="btn primary sm" data-a="charas" ${sel.size ? "" : "disabled"}>Set on ${sel.size}</button>
+            <button class="btn sm" data-a="cloths" title="Unlock all released outfits (casual clothes included). Empty selection = every owned character.">Unlock outfits (${sel.size || "all"})</button></div>`;
       });
     }
 
@@ -148,7 +149,10 @@ export const itemsWin = {
         const field = body.querySelector("[data-cf]").value, value = body.querySelector("[data-cv]").value;
         win.state.cf = field; win.state.cv = value; win.save();
         if (await act(btn, "Characters", () => call("charas.set", { ids: [...win.charSel], field, value, add_missing: body.querySelector("[data-cadd]").checked }),
-          (r) => `${r.changed} characters changed`)) { charas = null; load(); }
+          (r) => `${r.changed} characters changed${r.cloths ? `, ${r.cloths} outfits unlocked` : ""}`)) { charas = null; load(); }
+      } else if (a === "cloths") {
+        await act(btn, "Outfits", () => call("cloths.unlock", { ids: [...(win.charSel || [])] }),
+          (r) => `${r.changed} outfits unlocked`);
       }
     }
 
