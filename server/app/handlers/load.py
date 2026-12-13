@@ -462,10 +462,14 @@ def _overlay_live_data(response: dict, viewer_id, full_state: dict | None = None
         from .. import event_gallery
         data["event_data_array"] = event_gallery.wire_array(_shared)
 
-    from .team_stadium import TEAM_STADIUM_STATE_KEY
-    team_st = _shared.get(TEAM_STADIUM_STATE_KEY)
+    from . import team_stadium as _ts
+    if _ts.ensure_team_seeded(viewer_id, _shared):
+        state_store.save_state(viewer_id, _shared)
+    team_st = _shared.get(_ts.TEAM_STADIUM_STATE_KEY)
     if isinstance(team_st, dict):
         data["team_data_array"] = copy.deepcopy(team_st.get("team_data_array") or [])
+        if isinstance(data.get("user_info"), dict):
+            data["user_info"]["best_team_evaluation_point"] = _ts.rank_display_point(team_st)
 
 
 def _career_chara_light(template: dict, chara_info: dict) -> dict:

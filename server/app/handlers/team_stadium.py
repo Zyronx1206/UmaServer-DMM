@@ -62,6 +62,71 @@ def _team_stadium_state(full_state: dict) -> dict:
     return st
 
 
+def _best_running_style(chara: dict) -> int:
+    best_style, best_rank = 2, -1
+    for style in range(1, 5):
+        col = _STYLE_COLUMN.get(style)
+        rank = int(chara.get(col) or 0) if col else 0
+        if rank > best_rank:
+            best_style, best_rank = style, rank
+    if best_rank <= 0:
+        rs = int(chara.get("running_style") or 0)
+        if rs in _VALID_RUNNING_STYLES:
+            return rs
+    return best_style
+
+
+def ensure_team_seeded(viewer_id, full_state: dict, st: dict | None = None) -> bool:
+    """Populate team_data_array from the player's roster if no valid members are assigned yet."""
+    st = _team_stadium_state(full_state) if st is None else st
+    roster = trained_chara._get_or_seed_roster(viewer_id)
+    if not roster:
+        return False
+    roster_by_id = {c["trained_chara_id"]: c for c in roster if c.get("trained_chara_id")}
+    existing = st.get("team_data_array") or []
+    if any(isinstance(s, dict) and s.get("trained_chara_id") in roster_by_id for s in existing):
+        return False
+
+    used_charas: set[int] = set()
+    used_tcids: set[int] = set()
+    slots: list[dict] = []
+    for dtype in _VALID_DISTANCE_TYPES:
+        best_choice = None
+        best_score = -1
+        for c in roster:
+            tcid = c.get("trained_chara_id")
+            if not tcid or tcid in used_tcids:
+                continue
+            card_id = c.get("card_id", 0) or 0
+            cid = bond.chara_id_for_card(card_id) or (card_id // 100)
+            if cid and cid in used_charas:
+                continue
+            style = _best_running_style(c)
+            score = _slot_evaluation_point(c, dtype, style)
+            if score > best_score:
+                best_score = score
+                best_choice = (tcid, cid, style)
+        if best_choice is not None:
+            tcid, cid, style = best_choice
+            used_tcids.add(tcid)
+            if cid:
+                used_charas.add(cid)
+            slots.append({"distance_type": dtype, "member_id": 1,
+                          "trained_chara_id": tcid, "running_style": style})
+        else:
+            slots.append({"distance_type": dtype, "member_id": 1,
+                          "trained_chara_id": 0, "running_style": 0})
+        for member in (2, 3):
+            slots.append({"distance_type": dtype, "member_id": member,
+                          "trained_chara_id": 0, "running_style": 0})
+
+    st["team_data_array"] = slots
+    st["team_evaluation_point"] = _team_evaluation_point(slots, roster_by_id)
+    st["evaluation_peak"] = max(st.get("evaluation_peak") or 0, st["team_evaluation_point"])
+    return True
+
+
+
 def _rank_for(evaluation_point: int):
     return master_data.query_one(
         "SELECT * FROM team_stadium_rank WHERE team_min_value <= ? "
@@ -1161,6 +1226,7 @@ def handle_index(payload: dict) -> dict:
         handle_all_race_end({"viewer_id": viewer_id})
         full_state = state_store.get_state(viewer_id) or {}
         st = _team_stadium_state(full_state)
+    ensure_team_seeded(viewer_id, full_state, st)
     _ensure_week(viewer_id, full_state, st)
     rewards = st.pop("pending_weekly_rewards", []) + _grant_rank_rewards(full_state, st)
     class_change_state = st.pop("team_class_change_state", 0)
@@ -1255,6 +1321,8 @@ def handle_opponent_list(payload: dict) -> dict:
     viewer_id = payload["viewer_id"]
     full_state = state_store.get_state(viewer_id) or {}
     st = _team_stadium_state(full_state)
+    if ensure_team_seeded(viewer_id, full_state, st):
+        state_store.save_state(viewer_id, full_state)
     if not st.get("team_data_array"):
         return _refuse(ResultCode.TEAM_STADIUM_NOT_FOUND_TEAM)
 
