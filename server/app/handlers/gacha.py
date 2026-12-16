@@ -416,7 +416,8 @@ def _grant(full_state: dict, banner: dict, card, new_charas: list) -> dict:
         if not any(c.get("chara_id") == chara_id for c in charas):
             entry = {"chara_id": chara_id, "training_num": 0, "love_point": 0,
                      "fan": 1, "max_grade": 0, "dress_id": 2, "mini_dress_id": 2,
-                     "love_point_pool": 0}
+                     "dress_color_id": 0, "mini_dress_color_id": 0,
+                     "create_time": _now_str(), "love_point_pool": 0}
             charas.append(entry)
             new_charas.append({k: v for k, v in entry.items() if k != "love_point_pool"})
         new_flag = 1
@@ -561,9 +562,15 @@ def handle_limit_exchange(payload: dict) -> dict:
     state_store.save_state(viewer_id, full_state)
 
     is_support = result["card_type"] == 2
-    add_cards = ([] if is_support or not result["new_flag"] else
-                 [{"card_id": card["card_id"], "rarity": card.get("rarity") or 3,
-                   "talent_level": 1}])
+    if is_support or not result["new_flag"]:
+        add_cards = []
+    else:
+        c_entry = next((c for c in full_state.get(collection.CARD_LIST_KEY) or []
+                        if c.get("card_id") == card["card_id"]), None)
+        add_cards = [{"card_id": card["card_id"],
+                      "rarity": (c_entry or {}).get("rarity", card.get("rarity") or 3),
+                      "talent_level": (c_entry or {}).get("talent_level", 1),
+                      "create_time": (c_entry or {}).get("create_time") or _now_str()}]
     if is_support:
         entry = next((c for c in full_state.get(collection.SUPPORT_CARD_KEY) or []
                      if c.get("support_card_id") == card["card_id"]), None)
@@ -572,6 +579,14 @@ def handle_limit_exchange(payload: dict) -> dict:
                         "limit_break_count": 0, "favorite_flag": 0, "stock": 0}]
     else:
         add_support = []
+    add_cloths = [{"cloth_id": d} for c in add_cards
+                  for d in _card_dresses(c["card_id"], c["rarity"])]
+    card_bonus = None
+    if add_cards:
+        card_bonus = shop._empty_summary()
+        card_bonus["add_support_card_limit_break_array"] = []
+        card_bonus["add_cloth_list"] = list(add_cloths)
+        card_bonus["add_total_fan"] = len(add_cards)
     statues = result.get("convert_common_item_num") or 0
     return {"response_code": 1, "data_headers": {"result_code": 1, "notifications": {}},
             "data": {
@@ -580,13 +595,13 @@ def handle_limit_exchange(payload: dict) -> dict:
                     "add_item_list": ([{"item_id": _GODDESS_STATUE, "number": statues}]
                                       if statues else []),
                     "add_piece_list": [], "add_card_list": add_cards,
-                    "add_card_bonus_info": None, "add_support_card_list": add_support,
+                    "add_card_bonus_info": card_bonus, "add_support_card_list": add_support,
                     "add_support_card_num_array": [
                         {"support_card_id": c["support_card_id"], "number": 1,
                          "item_type": 51} for c in add_support],
+                    "add_support_card_limit_break_array": [],
                     "add_honor_list": [], "add_chara_list": new_charas,
-                    "add_cloth_list": [{"cloth_id": d} for c in add_cards
-                                       for d in _card_dresses(c["card_id"], c["rarity"])],
+                    "add_cloth_list": add_cloths,
                     "add_music_list": [], "add_story_id_array": [], "add_fcoin": 0,
                     "add_present_num": 0, "add_total_fan": 0,
                     "new_chara_profile_array": [], "force_update_honor_id": 0},
