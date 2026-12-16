@@ -28,6 +28,10 @@ KNOBS = {
                            "Pins every training's failure chance. 0 = never fails."),
     "force_training_gain": ("int", 0, 100000, "Force training gain",
                             "Pins every stat and skill-point gain to this number. Overrides the multiplier."),
+    "idle_single_mode_seconds": ("int", 0, 7200, "Independent Career duration (seconds)",
+                                 "Wait time for Independent Career / Karir Mandiri. Blank = 300s (5 minutes)."),
+    "idle_single_mode_cheat": ("int", 0, 1, "Independent Career cheat max (0/1)",
+                               "0 or blank = normal realistic stats & skills; 1 = max 999999 stats & all skills."),
 }
 
 

@@ -707,7 +707,11 @@ export const DICT_ID = {
   "No history": "Belum ada riwayat",
   "Server knobs": "Pengaturan server",
   "Failure rate": "Tingkat gagal",
-  "Training gain": "Bonus latihan"
+  "Training gain": "Bonus latihan",
+  "Independent Career duration (seconds)": "Durasi Karir Mandiri (detik)",
+  "Wait time for Independent Career / Karir Mandiri. Blank = 300s (5 minutes).": "Waktu tunggu Karir Mandiri. Kosong = 300 detik (5 menit).",
+  "Independent Career cheat max (0/1)": "Cheat Max Karir Mandiri (0/1)",
+  "0 or blank = normal realistic stats & skills; 1 = max 999999 stats & all skills.": "0 atau kosong = stat & skill normal wajar; 1 = auto max stat 999999 & semua skill."
 };
 
 const DICTS = { es: DICT_ES, id: DICT_ID };
