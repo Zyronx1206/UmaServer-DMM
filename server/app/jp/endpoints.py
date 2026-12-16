@@ -16,11 +16,13 @@ log = logging.getLogger("uma-server")
 
 CURRENT_REQUEST: contextvars.ContextVar = contextvars.ContextVar("JP_CURRENT_REQUEST", default=None)
 
+_LOCAL_DL = os.environ.get("UMA_LOCAL_DL") == "1"
+_LOCAL_DL_HOST = f"127.0.0.1:{os.environ.get('UMA_PORT', '8444')}/dl/"
 SERVER_LIST = {
-    "resource_server": "prd-storage-app-umamusume.akamaized.net/dl/",
-    "resource_server_cf": "prd-storage-app-umamusume.akamaized.net/dl/",
-    "resource_server_login": "prd-storage-app-umamusume.akamaized.net/dl/",
-    "resource_server_ingame": "prd-storage-game-umamusume.akamaized.net/dl/",
+    "resource_server": _LOCAL_DL_HOST if _LOCAL_DL else "prd-storage-app-umamusume.akamaized.net/dl/",
+    "resource_server_cf": _LOCAL_DL_HOST if _LOCAL_DL else "prd-storage-app-umamusume.akamaized.net/dl/",
+    "resource_server_login": _LOCAL_DL_HOST if _LOCAL_DL else "prd-storage-app-umamusume.akamaized.net/dl/",
+    "resource_server_ingame": _LOCAL_DL_HOST if _LOCAL_DL else "prd-storage-game-umamusume.akamaized.net/dl/",
 }
 
 SERVER_LIST_ENDPOINTS = frozenset({

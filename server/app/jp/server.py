@@ -149,6 +149,12 @@ def handle(endpoint: str, payload: dict, sid) -> dict:
     return resp
 
 
+@app.get("/dl/{dl_path:path}")
+async def dl_probe(dl_path: str, request: Request) -> Response:
+    log.info("JP DL GET /dl/%s (headers=%s)", dl_path, dict(request.headers))
+    return Response(status_code=404)
+
+
 @app.post("/{endpoint_path:path}")
 async def dispatch(endpoint_path: str, request: Request) -> Response:
     endpoint = endpoint_path.strip("/")
